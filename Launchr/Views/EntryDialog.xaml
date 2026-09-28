@@ -1,0 +1,105 @@
+<Window x:Class="Launchr.Views.EntryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Launchr.Views"
+        Title="{DynamicResource Add.Both}" Icon="/Assets/Launchr.png"
+        Width="560" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource Bg.Sidebar}"
+        Style="{StaticResource Window.Launchr}">
+    <Grid Margin="30,26,30,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,26">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Width="48" Height="48" CornerRadius="14" Background="{StaticResource Accent.GradientSoft}" BorderBrush="{StaticResource Accent.Line}" BorderThickness="1">
+                <views:LucideIcon x:Name="HeadingIcon" Icon="{StaticResource Icon.Plus}" Width="22" Height="22" Foreground="{StaticResource Accent}"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="Heading" Text="{DynamicResource Add.Both}" Style="{StaticResource Text.Heading}" FontSize="20" TextWrapping="Wrap"/>
+                <TextBlock x:Name="SubHeading" Text="{DynamicResource Dialog.Subtitle}" Style="{StaticResource Text.Caption}" FontSize="13" TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,18">
+            <TextBlock Text="{DynamicResource Dialog.Target}" Style="{StaticResource Text.Label}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="PathBox" IsReadOnly="True" AutomationProperties.Name="{DynamicResource Dialog.Target}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                <Button x:Name="BrowseButton" Grid.Column="1" Style="{StaticResource Button.Secondary}" Content="{DynamicResource Dialog.Browse}" views:Ui.Icon="{StaticResource Icon.FolderOpen}" Margin="10,0,0,0" Click="BrowseFile"/>
+            </Grid>
+            <TextBlock x:Name="PathHint" Text="{DynamicResource Dialog.TargetHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,7,0,0" Foreground="{StaticResource Text.Muted}"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,0,0,18">
+            <TextBlock Text="{DynamicResource Dialog.Name}" Style="{StaticResource Text.Label}"/>
+            <TextBox x:Name="NameBox" MaxLength="120" AutomationProperties.Name="{DynamicResource Dialog.Name}" TextChanged="NameBox_TextChanged"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Margin="0,0,0,18">
+            <TextBlock Text="{DynamicResource Dialog.Cover}" Style="{StaticResource Text.Label}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="72" Height="96" CornerRadius="10" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border.Strong}" BorderThickness="1">
+                    <Grid>
+                        <views:LucideIcon x:Name="PreviewPlaceholder" Icon="{StaticResource Icon.Image}" Width="22" Height="22" Foreground="{StaticResource Text.Muted}"/>
+                        <Border x:Name="Preview" CornerRadius="9"/>
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="ImageName" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{DynamicResource Dialog.CoverHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Foreground="{StaticResource Text.Muted}" Margin="0,4,0,10"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Secondary}" Content="{DynamicResource Dialog.ChooseImage}" views:Ui.Icon="{StaticResource Icon.Image}" Padding="12,8" Click="BrowseImage"/>
+                        <Button x:Name="ClearImageButton" Content="{DynamicResource Dialog.ClearImage}" views:Ui.Icon="{StaticResource Icon.X}" views:Ui.IconSize="14" Padding="12,8" Margin="8,0,0,0" Click="ResetImage"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Margin="0,0,0,8">
+            <TextBlock Text="{DynamicResource Dialog.Category}" Style="{StaticResource Text.Label}"/>
+            <Border Style="{StaticResource Segmented}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="GameKind" Style="{StaticResource Segment}" GroupName="Kind" Content="{DynamicResource Kind.Game}" views:Ui.Icon="{StaticResource Icon.Gamepad2}" Padding="14,8" IsChecked="True"/>
+                    <RadioButton x:Name="AppKind" Style="{StaticResource Segment}" GroupName="Kind" Content="{DynamicResource Kind.App}" views:Ui.Icon="{StaticResource Icon.AppWindow}" Padding="14,8"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Border x:Name="ErrorBanner" Grid.Row="5" Margin="0,12,0,0" Padding="14,11" CornerRadius="12" Background="{StaticResource Danger.Soft}" BorderBrush="{StaticResource Danger.Line}" BorderThickness="1" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive">
+            <StackPanel Orientation="Horizontal">
+                <views:LucideIcon Icon="{StaticResource Icon.CircleAlert}" Width="17" Height="17" Foreground="{StaticResource Danger}" VerticalAlignment="Top"/>
+                <TextBlock x:Name="ErrorText" Margin="10,0,0,0" FontSize="13" TextWrapping="Wrap" MaxWidth="430"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="6" Margin="0,26,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="RemoveButton" Style="{StaticResource Button.Danger}" Content="{DynamicResource Dialog.Remove}" views:Ui.Icon="{StaticResource Icon.Trash}" Click="Remove"/>
+            <Button Grid.Column="2" Style="{StaticResource Button.Secondary}" Content="{DynamicResource Dialog.Cancel}" IsCancel="True" Margin="0,0,10,0" MinWidth="96"/>
+            <Button x:Name="SaveButton" Grid.Column="3" Style="{StaticResource Button.Primary}" Content="{DynamicResource Dialog.Add}" views:Ui.Icon="{StaticResource Icon.Check}" IsDefault="True" MinWidth="120" Click="Save"/>
+        </Grid>
+    </Grid>
+</Window>

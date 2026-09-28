@@ -1,0 +1,161 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <sys:String x:Key="Brand.Tagline">Lancez tout en un clic</sys:String>
+    <sys:String x:Key="Nav.Quick">ACCÈS RAPIDE</sys:String>
+    <sys:String x:Key="Nav.Library">BIBLIOTHÈQUE</sys:String>
+
+    <sys:String x:Key="Section.favorites">Favoris</sys:String>
+    <sys:String x:Key="Section.favorites.Hint">Vos jeux et applications épinglés, prêts à être lancés.</sys:String>
+    <sys:String x:Key="Section.favorites.HintGames">Vos jeux épinglés, prêts à être lancés.</sys:String>
+    <sys:String x:Key="Section.favorites.HintApps">Vos applications épinglées, prêtes à être lancées.</sys:String>
+    <sys:String x:Key="Section.recent">Récents</sys:String>
+    <sys:String x:Key="Section.recent.Hint">Ce que vous avez lancé dernièrement depuis Launchr.</sys:String>
+    <sys:String x:Key="Section.all">Tous</sys:String>
+    <sys:String x:Key="Section.all.Hint">Tout ce que Launchr a trouvé sur ce PC, au même endroit.</sys:String>
+    <sys:String x:Key="Section.games">Jeux</sys:String>
+    <sys:String x:Key="Section.games.Hint">Les jeux détectés dans Steam, Epic Games et vos ajouts.</sys:String>
+    <sys:String x:Key="Section.apps">Applications</sys:String>
+    <sys:String x:Key="Section.apps.Hint">Applications, outils et lanceurs installés.</sys:String>
+    <sys:String x:Key="Section.settings">Paramètres</sys:String>
+    <sys:String x:Key="Section.settings.Hint">Choisissez ce que Launchr affiche, sa langue, et retrouvez vos données locales.</sys:String>
+
+    <sys:String x:Key="Category.Games">Jeux</sys:String>
+    <sys:String x:Key="Category.Apps">Applications</sys:String>
+    <sys:String x:Key="Kind.Game">Jeu</sys:String>
+    <sys:String x:Key="Kind.App">Application</sys:String>
+    <sys:String x:Key="Kind.AppShort">App</sys:String>
+
+    <sys:String x:Key="Action.Play">Jouer</sys:String>
+    <sys:String x:Key="Action.Open">Ouvrir</sys:String>
+    <sys:String x:Key="Action.Refresh">Actualiser</sys:String>
+    <sys:String x:Key="Action.RefreshTooltip">Actualiser la bibliothèque (F5)</sys:String>
+    <sys:String x:Key="Action.Scanning">Analyse…</sys:String>
+    <sys:String x:Key="Action.SeeAll">Tout afficher</sys:String>
+    <sys:String x:Key="Action.Edit">Modifier</sys:String>
+    <sys:String x:Key="Add.Game">Ajouter un jeu</sys:String>
+    <sys:String x:Key="Add.App">Ajouter une application</sys:String>
+    <sys:String x:Key="Add.Both">Ajouter un jeu ou une app</sys:String>
+
+    <sys:String x:Key="Search.Game">Rechercher un jeu…</sys:String>
+    <sys:String x:Key="Search.App">Rechercher une application…</sys:String>
+    <sys:String x:Key="Search.Both">Rechercher un jeu ou une application…</sys:String>
+    <sys:String x:Key="Search.Clear">Effacer la recherche (Échap)</sys:String>
+    <sys:String x:Key="Filter.Source">Filtrer par source</sys:String>
+    <sys:String x:Key="Filter.Sort">Trier</sys:String>
+    <sys:String x:Key="Filter.AllSources">Toutes les sources</sys:String>
+    <sys:String x:Key="Sort.Name">Nom (A à Z)</sys:String>
+    <sys:String x:Key="Sort.Recent">Utilisation récente</sys:String>
+    <sys:String x:Key="Source.Manual">Ajout manuel</sys:String>
+    <sys:String x:Key="View.Grid">Affichage en grille</sys:String>
+    <sys:String x:Key="View.List">Affichage en liste</sys:String>
+
+    <sys:String x:Key="Highlight.Favorites">Favoris</sys:String>
+    <sys:String x:Key="Highlight.Recent">Lancés récemment</sys:String>
+    <sys:String x:Key="Highlight.All">Toute la bibliothèque</sys:String>
+    <sys:String x:Key="Favorite.Toggle">Ajouter ou retirer des favoris</sys:String>
+    <sys:String x:Key="Menu.AddFavorite">Ajouter aux favoris</sys:String>
+    <sys:String x:Key="Menu.RemoveFavorite">Retirer des favoris</sys:String>
+    <sys:String x:Key="Menu.Edit">Modifier le nom ou l'image…</sys:String>
+
+    <sys:String x:Key="A11y.Launch">Lancer {0}</sys:String>
+    <sys:String x:Key="A11y.Favorite">Favori : {0}</sys:String>
+    <sys:String x:Key="A11y.Edit">Modifier {0}</sys:String>
+    <sys:String x:Key="A11y.Loading">Chargement de la bibliothèque</sys:String>
+    <sys:String x:Key="A11y.Library">Bibliothèque</sys:String>
+    <sys:String x:Key="A11y.Logo">Logo Launchr</sys:String>
+
+    <sys:String x:Key="Error.Dismiss">Masquer le message</sys:String>
+    <sys:String x:Key="Error.Preferences">Préférences illisibles</sys:String>
+    <sys:String x:Key="Error.Refresh">Actualisation impossible</sys:String>
+    <sys:String x:Key="Error.Folder">Dossier inaccessible</sys:String>
+    <sys:String x:Key="Error.Launch">Impossible de lancer « {0} »</sys:String>
+    <sys:String x:Key="Error.Save">Sauvegarde impossible</sys:String>
+    <sys:String x:Key="Error.Record">Enregistrement impossible</sys:String>
+
+    <sys:String x:Key="Shortcuts.Hint">Ctrl+F rechercher · Ctrl+N ajouter · F5 actualiser</sys:String>
+    <sys:String x:Key="Count.One">{0} élément</sys:String>
+    <sys:String x:Key="Count.Many">{0} éléments</sys:String>
+
+    <sys:String x:Key="Status.Preparing">Préparation de la bibliothèque…</sys:String>
+    <sys:String x:Key="Status.Scanning">Recherche de vos jeux et applications…</sys:String>
+    <sys:String x:Key="Status.Updated">{0} · actualisé à {1:t}</sys:String>
+    <sys:String x:Key="Status.Partial">{0} · {1} source(s) partiellement illisible(s)</sys:String>
+    <sys:String x:Key="Status.ScanFailed">La bibliothèque n'a pas pu être actualisée.</sys:String>
+    <sys:String x:Key="Status.Saved">« {0} » enregistré.</sys:String>
+    <sys:String x:Key="Status.CategoryShown">Catégorie réactivée.</sys:String>
+    <sys:String x:Key="Status.CategoryHidden">Section « {0} » masquée. Vos favoris sont conservés.</sys:String>
+    <sys:String x:Key="Status.Launching">Lancement de « {0} »…</sys:String>
+    <sys:String x:Key="Status.FavoriteAdded">« {0} » ajouté aux favoris.</sys:String>
+    <sys:String x:Key="Status.FavoriteRemoved">« {0} » retiré des favoris.</sys:String>
+    <sys:String x:Key="Status.Removed">« {0} » retiré de Launchr.</sys:String>
+    <sys:String x:Key="Status.Language">Langue réglée sur le français.</sys:String>
+
+    <sys:String x:Key="Empty.NoResults">Aucun résultat pour « {0} »</sys:String>
+    <sys:String x:Key="Empty.NoSourceItems">Aucun élément pour cette source</sys:String>
+    <sys:String x:Key="Empty.FiltersHint">Vérifiez l'orthographe ou élargissez les filtres pour voir plus d'éléments.</sys:String>
+    <sys:String x:Key="Empty.ClearFilters">Effacer les filtres</sys:String>
+    <sys:String x:Key="Empty.NoFavorites">Aucun favori pour l'instant</sys:String>
+    <sys:String x:Key="Empty.FavoritesHint">Cliquez sur l'étoile d'un élément pour l'épingler ici. Vos favoris s'afficheront à chaque ouverture.</sys:String>
+    <sys:String x:Key="Empty.Browse">Parcourir la bibliothèque</sys:String>
+    <sys:String x:Key="Empty.NoRecent">Rien de lancé récemment</sys:String>
+    <sys:String x:Key="Empty.RecentHint">Ce que vous ouvrez depuis Launchr apparaîtra ici.</sys:String>
+    <sys:String x:Key="Empty.NoCategory">Rien dans cette catégorie</sys:String>
+    <sys:String x:Key="Empty.CategoryHint">Ajoutez un raccourci ou un exécutable pour compléter votre bibliothèque.</sys:String>
+    <sys:String x:Key="Empty.Library">Votre bibliothèque est vide</sys:String>
+    <sys:String x:Key="Empty.LibraryHint">Launchr n'a rien trouvé automatiquement. Ajoutez un raccourci ou un exécutable pour commencer.</sys:String>
+
+    <sys:String x:Key="Time.Never">Jamais lancé</sys:String>
+    <sys:String x:Key="Time.Today">Lancé aujourd'hui</sys:String>
+    <sys:String x:Key="Time.Yesterday">Lancé hier</sys:String>
+    <sys:String x:Key="Time.Days">Lancé il y a {0} jours</sys:String>
+    <sys:String x:Key="Time.Week">Lancé il y a 1 semaine</sys:String>
+    <sys:String x:Key="Time.Weeks">Lancé il y a {0} semaines</sys:String>
+    <sys:String x:Key="Time.On">Lancé le {0}</sys:String>
+    <sys:String x:Key="Time.DateFormat">d MMM yyyy</sys:String>
+
+    <sys:String x:Key="Settings.Language">Langue</sys:String>
+    <sys:String x:Key="Settings.LanguageHint">Launchr démarre toujours en anglais. Ce choix s'applique jusqu'à la fermeture de l'application.</sys:String>
+    <sys:String x:Key="Settings.Categories">Catégories affichées</sys:String>
+    <sys:String x:Key="Settings.CategoriesHint">Désactivez ce dont vous n'avez pas besoin : la section disparaît de la barre latérale et ses éléments sont masqués partout, y compris dans les favoris et les récents. Rien n'est supprimé : réactivez-la pour tout retrouver.</sys:String>
+    <sys:String x:Key="Settings.GamesHint">Jeux Steam, jeux Epic Games et vos ajouts classés comme jeux.</sys:String>
+    <sys:String x:Key="Settings.AppsHint">Applications Windows et du Microsoft Store, outils, lanceurs et vos ajouts.</sys:String>
+    <sys:String x:Key="Settings.ShowGames">Afficher la section Jeux</sys:String>
+    <sys:String x:Key="Settings.ShowApps">Afficher la section Applications</sys:String>
+    <sys:String x:Key="Settings.AtLeastOne">Au moins une catégorie doit rester activée.</sys:String>
+    <sys:String x:Key="Settings.DataHint">Vos favoris, ajouts, images et réglages sont enregistrés sur ce PC, dans :</sys:String>
+    <sys:String x:Key="Settings.OpenFolder">Ouvrir le dossier</sys:String>
+    <sys:String x:Key="Settings.Version">Version {0}</sys:String>
+
+    <sys:String x:Key="Dialog.Subtitle">Choisissez un raccourci ou un programme présent sur ce PC.</sys:String>
+    <sys:String x:Key="Dialog.Target">Programme ou raccourci</sys:String>
+    <sys:String x:Key="Dialog.Browse">Parcourir…</sys:String>
+    <sys:String x:Key="Dialog.TargetHint">Fichiers .exe ou raccourcis .lnk. Les arguments et le dossier de travail du raccourci sont conservés.</sys:String>
+    <sys:String x:Key="Dialog.Name">Nom affiché</sys:String>
+    <sys:String x:Key="Dialog.Cover">Image de couverture</sys:String>
+    <sys:String x:Key="Dialog.NoImage">Aucune image personnalisée</sys:String>
+    <sys:String x:Key="Dialog.CustomImage">Image personnalisée</sys:String>
+    <sys:String x:Key="Dialog.DetectedImage">Jaquette détectée automatiquement</sys:String>
+    <sys:String x:Key="Dialog.CoverHint">Format portrait conseillé (600 × 900). Sans image, Launchr utilise l'icône ou une illustration générée.</sys:String>
+    <sys:String x:Key="Dialog.ChooseImage">Choisir une image…</sys:String>
+    <sys:String x:Key="Dialog.ClearImage">Retirer</sys:String>
+    <sys:String x:Key="Dialog.Category">Catégorie</sys:String>
+    <sys:String x:Key="Dialog.Remove">Retirer de Launchr</sys:String>
+    <sys:String x:Key="Dialog.ConfirmRemove">Confirmer le retrait</sys:String>
+    <sys:String x:Key="Dialog.RemoveWarning">Cliquez de nouveau pour retirer cet élément de Launchr. Le programme ne sera pas désinstallé.</sys:String>
+    <sys:String x:Key="Dialog.Cancel">Annuler</sys:String>
+    <sys:String x:Key="Dialog.Add">Ajouter</sys:String>
+    <sys:String x:Key="Dialog.Save">Enregistrer</sys:String>
+    <sys:String x:Key="Dialog.EditTitle">Modifier « {0} »</sys:String>
+    <sys:String x:Key="Dialog.ManualHint">Ajout manuel · modifiez son nom, son image ou sa catégorie.</sys:String>
+    <sys:String x:Key="Dialog.DetectedHint">Détecté via {0} · le programme installé ne sera pas modifié.</sys:String>
+    <sys:String x:Key="Dialog.WindowsApp">Application Windows · {0}</sys:String>
+    <sys:String x:Key="Dialog.SteamGame">Steam · jeu n° {0}</sys:String>
+    <sys:String x:Key="Dialog.ManualTargetHint">La cible d'un ajout manuel ne peut pas être changée : retirez-le puis ajoutez-le de nouveau.</sys:String>
+    <sys:String x:Key="Dialog.DetectedTargetHint">Détecté automatiquement : la cible ne peut pas être modifiée.</sys:String>
+    <sys:String x:Key="Dialog.PickTarget">Choisir un raccourci ou un programme</sys:String>
+    <sys:String x:Key="Dialog.TargetFilter">Programmes et raccourcis (*.exe, *.lnk)|*.exe;*.lnk</sys:String>
+    <sys:String x:Key="Dialog.PickImage">Choisir une image de couverture</sys:String>
+    <sys:String x:Key="Dialog.ImageFilter">Images (*.png, *.jpg, *.jpeg, *.webp, *.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp</sys:String>
+    <sys:String x:Key="Dialog.ErrorNoTarget">Choisissez d'abord un programme (.exe) ou un raccourci (.lnk).</sys:String>
+    <sys:String x:Key="Dialog.ErrorBadTarget">Ce fichier n'existe plus ou n'est ni un programme .exe ni un raccourci .lnk.</sys:String>
+    <sys:String x:Key="Dialog.ErrorNoName">Indiquez le nom à afficher dans Launchr.</sys:String>
+</ResourceDictionary>
