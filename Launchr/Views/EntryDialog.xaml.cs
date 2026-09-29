@@ -46,6 +46,7 @@ public partial class EntryDialog : Window
                 "app" => Loc.Format("Dialog.WindowsApp", entry.Target),
                 "steam" => Loc.Format("Dialog.SteamGame", entry.Target),
                 "epic" => "Epic Games · " + entry.Target.Split(':')[^1],
+                "battlenet" => "Battle.net · " + entry.Target,
                 _ => entry.Target
             };
             GameKind.IsChecked = entry.IsGame;

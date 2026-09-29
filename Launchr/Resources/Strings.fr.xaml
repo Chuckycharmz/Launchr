@@ -12,7 +12,7 @@
     <sys:String x:Key="Section.all">Tous</sys:String>
     <sys:String x:Key="Section.all.Hint">Tout ce que Launchr a trouvé sur ce PC, au même endroit.</sys:String>
     <sys:String x:Key="Section.games">Jeux</sys:String>
-    <sys:String x:Key="Section.games.Hint">Les jeux détectés dans Steam, Epic Games et vos ajouts.</sys:String>
+    <sys:String x:Key="Section.games.Hint">Les jeux détectés dans Steam, Epic Games, Battle.net et vos ajouts.</sys:String>
     <sys:String x:Key="Section.apps">Applications</sys:String>
     <sys:String x:Key="Section.apps.Hint">Applications, outils et lanceurs installés.</sys:String>
     <sys:String x:Key="Section.settings">Paramètres</sys:String>
@@ -116,7 +116,7 @@
     <sys:String x:Key="Settings.LanguageHint">Launchr démarre toujours en anglais. Ce choix s'applique jusqu'à la fermeture de l'application.</sys:String>
     <sys:String x:Key="Settings.Categories">Catégories affichées</sys:String>
     <sys:String x:Key="Settings.CategoriesHint">Désactivez ce dont vous n'avez pas besoin : la section disparaît de la barre latérale et ses éléments sont masqués partout, y compris dans les favoris et les récents. Rien n'est supprimé : réactivez-la pour tout retrouver.</sys:String>
-    <sys:String x:Key="Settings.GamesHint">Jeux Steam, jeux Epic Games et vos ajouts classés comme jeux.</sys:String>
+    <sys:String x:Key="Settings.GamesHint">Jeux Steam, Epic Games et Battle.net, et vos ajouts classés comme jeux.</sys:String>
     <sys:String x:Key="Settings.AppsHint">Applications Windows et du Microsoft Store, outils, lanceurs et vos ajouts.</sys:String>
     <sys:String x:Key="Settings.ShowGames">Afficher la section Jeux</sys:String>
     <sys:String x:Key="Settings.ShowApps">Afficher la section Applications</sys:String>

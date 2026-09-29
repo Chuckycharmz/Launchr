@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
@@ -14,6 +15,7 @@ public sealed class LibraryDiscovery
         var found = new List<LibraryEntry>();
         ScanSteam(found);
         ScanEpic(found);
+        ScanBattleNet(found);
         ScanAppsFolder(found);
         return Deduplicate(found);
     }
@@ -26,7 +28,7 @@ public sealed class LibraryDiscovery
 
     public static string Identity(LibraryEntry entry)
     {
-        if (entry.LaunchType is "steam" or "app" or "epic") return entry.LaunchType + ":" + entry.Target;
+        if (entry.LaunchType is "steam" or "app" or "epic" or "battlenet") return entry.LaunchType + ":" + entry.Target;
         if (entry.LaunchType == "shortcut")
         {
             var resolved = ResolveShortcut(entry.Target);
@@ -63,6 +65,9 @@ public sealed class LibraryDiscovery
             var gameExecutables = found.Select(entry => entry.IconPath)
                 .Where(path => !string.IsNullOrWhiteSpace(path))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            // Les raccourcis Battle.net ont des arguments : Windows leur donne un identifiant généré, seul le nom permet de les rapprocher.
+            var battleNetNames = found.Where(entry => entry.LaunchType == "battlenet").Select(entry => entry.Name)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
             var type = Type.GetTypeFromProgID("Shell.Application");
             if (type is null) return;
             dynamic shell = Activator.CreateInstance(type)!;
@@ -76,6 +81,7 @@ public sealed class LibraryDiscovery
                     if (string.IsNullOrWhiteSpace(id)) continue;
                     string? path = item.Path as string;
                     if (id.EndsWith(".chm", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (battleNetNames.Contains((string)item.Name)) continue;
                     var steamId = Regex.Match(id, @"^steam://rungameid/(?<id>\d+)$", RegexOptions.IgnoreCase);
                     if (steamId.Success && found.Any(entry => entry.LaunchType == "steam" && entry.Target == steamId.Groups["id"].Value)) continue;
                     if (id.StartsWith(EpicUri, StringComparison.OrdinalIgnoreCase))
@@ -169,6 +175,118 @@ public sealed class LibraryDiscovery
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Warnings.Add($"Epic Games indisponible : {ex.Message}"); }
+    }
+
+    public sealed record BattleNetProduct(string Uid, string ProductCode, string InstallPath, bool Playable);
+
+    // Codes attendus par « Battle.net.exe --exec="launch …" », qui diffèrent souvent du code produit de product.db.
+    private static readonly Dictionary<string, string> BattleNetLaunchCodes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["wow"] = "WoW", ["diablo3"] = "D3", ["s1"] = "S1", ["s2"] = "S2", ["hs_beta"] = "WTCG", ["heroes"] = "Hero",
+        ["prometheus"] = "Pro", ["fenris"] = "Fen", ["osi"] = "OSI", ["w3"] = "W3", ["rtro"] = "RTRO", ["anbs"] = "ANBS",
+        ["gryphon"] = "GRY", ["viper"] = "VIPR", ["odin"] = "ODIN", ["lazarus"] = "LAZR", ["zeus"] = "ZEUS", ["fore"] = "FORE",
+        ["auks"] = "AUKS", ["pinta"] = "PNTA", ["wlby"] = "WLBY"
+    };
+
+    public static IReadOnlyList<BattleNetProduct> ParseBattleNetDatabase(byte[] data)
+    {
+        var products = new List<BattleNetProduct>();
+        foreach (var install in ProtoFields(data).Where(field => field.Number == 1 && field.Bytes is not null))
+        {
+            string uid = "", code = "", path = "";
+            var playable = false;
+            foreach (var field in ProtoFields(install.Bytes!))
+            {
+                if (field.Bytes is null) continue;
+                if (field.Number == 1) uid = Encoding.UTF8.GetString(field.Bytes);
+                else if (field.Number == 2) code = Encoding.UTF8.GetString(field.Bytes);
+                else if (field.Number == 3) path = ProtoFields(field.Bytes).Where(setting => setting.Number == 1 && setting.Bytes is not null).Select(setting => Encoding.UTF8.GetString(setting.Bytes!)).LastOrDefault() ?? "";
+                else if (field.Number == 4)
+                    playable = ProtoFields(field.Bytes).Where(state => state.Number == 1 && state.Bytes is not null)
+                        .SelectMany(state => ProtoFields(state.Bytes!)).Any(flag => flag.Number == 2 && flag.Bytes is null && flag.Value != 0);
+            }
+            if (uid.Length > 0) products.Add(new BattleNetProduct(uid, code, path, playable));
+        }
+        return products;
+    }
+
+    public static LibraryEntry? ToBattleNetEntry(BattleNetProduct product, string? displayName, string? displayIcon)
+    {
+        if (!product.Playable || product.ProductCode is "agent" or "bna" || product.InstallPath.Length == 0 || !Directory.Exists(product.InstallPath)) return null;
+        var code = BattleNetLaunchCodes.GetValueOrDefault(product.Uid) ?? product.ProductCode;
+        if (!Regex.IsMatch(code, "^[A-Za-z0-9_]+$")) return null;
+        var folder = Path.GetFullPath(product.InstallPath).TrimEnd(Path.DirectorySeparatorChar);
+        var icon = displayIcon?.Split(',')[0].Trim('"', ' ');
+        return new LibraryEntry
+        {
+            Id = "battlenet:" + product.Uid, Name = string.IsNullOrWhiteSpace(displayName) ? Path.GetFileName(folder) : displayName,
+            Kind = "Jeu", Source = "Battle.net", LaunchType = "battlenet", Target = code,
+            IconPath = File.Exists(icon) ? Path.GetFullPath(icon) : Directory.EnumerateFiles(folder, "* Launcher.exe").FirstOrDefault()
+        };
+    }
+
+    private void ScanBattleNet(List<LibraryEntry> found)
+    {
+        var database = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Battle.net", "Agent", "product.db");
+        if (!File.Exists(database)) return;
+        try
+        {
+            var registered = new Dictionary<string, (string? Name, string? Icon)>(StringComparer.OrdinalIgnoreCase);
+            using (var uninstall = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32).OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"))
+            {
+                foreach (var name in uninstall?.GetSubKeyNames() ?? [])
+                {
+                    using var key = uninstall!.OpenSubKey(name);
+                    var uid = Regex.Match(key?.GetValue("UninstallString")?.ToString() ?? "", @"Battle\.net.*--uid=(?<uid>[^\s""]+)", RegexOptions.IgnoreCase);
+                    if (uid.Success) registered[uid.Groups["uid"].Value] = (key!.GetValue("DisplayName")?.ToString(), key.GetValue("DisplayIcon")?.ToString());
+                }
+            }
+            foreach (var product in ParseBattleNetDatabase(File.ReadAllBytes(database)))
+            {
+                registered.TryGetValue(product.Uid, out var info);
+                var entry = ToBattleNetEntry(product, info.Name, info.Icon);
+                if (entry is not null) found.Add(entry);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Security.SecurityException) { Warnings.Add($"Battle.net indisponible : {ex.Message}"); }
+    }
+
+    private static List<(int Number, ulong Value, byte[]? Bytes)> ProtoFields(byte[] data)
+    {
+        var fields = new List<(int, ulong, byte[]?)>();
+        var position = 0;
+        while (position < data.Length)
+        {
+            var key = ReadVarint(data, ref position);
+            var number = (int)(key >> 3);
+            switch (key & 7)
+            {
+                case 0: fields.Add((number, ReadVarint(data, ref position), null)); break;
+                case 1: position += 8; break;
+                case 2:
+                    var length = ReadVarint(data, ref position);
+                    if (length > (ulong)(data.Length - position)) throw new InvalidDataException("product.db tronqué.");
+                    fields.Add((number, 0, data[position..(position + (int)length)]));
+                    position += (int)length;
+                    break;
+                case 5: position += 4; break;
+                default: throw new InvalidDataException("product.db illisible.");
+            }
+        }
+        if (position > data.Length) throw new InvalidDataException("product.db tronqué.");
+        return fields;
+    }
+
+    private static ulong ReadVarint(byte[] data, ref int position)
+    {
+        ulong value = 0;
+        for (var shift = 0; shift < 64 && position < data.Length; shift += 7)
+        {
+            var current = data[position++];
+            value |= (ulong)(current & 0x7F) << shift;
+            if (current < 0x80) return value;
+        }
+        throw new InvalidDataException("product.db illisible.");
     }
 
     public static string? FindSteamCover(string steamRoot, string appId)

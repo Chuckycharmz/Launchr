@@ -12,7 +12,7 @@
     <sys:String x:Key="Section.all">All</sys:String>
     <sys:String x:Key="Section.all.Hint">Everything Launchr found on this PC, in one place.</sys:String>
     <sys:String x:Key="Section.games">Games</sys:String>
-    <sys:String x:Key="Section.games.Hint">Games detected in Steam, Epic Games and your additions.</sys:String>
+    <sys:String x:Key="Section.games.Hint">Games detected in Steam, Epic Games, Battle.net and your additions.</sys:String>
     <sys:String x:Key="Section.apps">Apps</sys:String>
     <sys:String x:Key="Section.apps.Hint">Installed apps, tools and launchers.</sys:String>
     <sys:String x:Key="Section.settings">Settings</sys:String>
@@ -116,7 +116,7 @@
     <sys:String x:Key="Settings.LanguageHint">Launchr always starts in English. Your choice applies until you close the app.</sys:String>
     <sys:String x:Key="Settings.Categories">Visible categories</sys:String>
     <sys:String x:Key="Settings.CategoriesHint">Turn off what you don't need: the section disappears from the sidebar and its items are hidden everywhere, including favorites and recents. Nothing is deleted: turn it back on to get everything back.</sys:String>
-    <sys:String x:Key="Settings.GamesHint">Steam and Epic Games titles, plus your additions marked as games.</sys:String>
+    <sys:String x:Key="Settings.GamesHint">Steam, Epic Games and Battle.net titles, plus your additions marked as games.</sys:String>
     <sys:String x:Key="Settings.AppsHint">Windows and Microsoft Store apps, tools, launchers and your additions.</sys:String>
     <sys:String x:Key="Settings.ShowGames">Show the Games section</sys:String>
     <sys:String x:Key="Settings.ShowApps">Show the Apps section</sys:String>

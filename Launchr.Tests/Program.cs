@@ -48,6 +48,21 @@ try
     Check(LibraryDiscovery.ParseEpicManifest(EpicManifest("ExampleDlc", "Example")) is null, "DLC Epic Games exclu");
     Check(LibraryDiscovery.ParseEpicManifest(EpicManifest("Partial", "Partial", ", \"bIsIncompleteInstall\": true")) is null, "installation Epic Games incomplète exclue");
 
+    var blizzardGame = Path.Combine(root, "Overwatch");
+    Directory.CreateDirectory(blizzardGame);
+    byte[] Varint(int value) => value < 0x80 ? [(byte)value] : [(byte)(value & 0x7F | 0x80), .. Varint(value >> 7)];
+    byte[] Proto(int field, params byte[][] parts) => [(byte)(field << 3 | 2), .. Varint(parts.Sum(part => part.Length)), .. parts.SelectMany(part => part)];
+    byte[] Text(int field, string value) => Proto(field, System.Text.Encoding.UTF8.GetBytes(value));
+    byte[] Install(string uid, string code, string path, bool playable) => Proto(1, Text(1, uid), Text(2, code), Proto(3, Text(1, path.Replace('\\', '/'))), Proto(4, Proto(1, [0x08, 0x01, 0x10, (byte)(playable ? 1 : 0)])));
+    var products = LibraryDiscovery.ParseBattleNetDatabase([.. Install("prometheus", "pro", blizzardGame, true), .. Install("fenris", "fenris", blizzardGame, false), .. Install("battle.net", "bna", blizzardGame, true)]);
+    Check(products.Count == 3 && products[0].Uid == "prometheus" && products[0].Playable && !products[1].Playable, "base Battle.net lue");
+    var overwatch = LibraryDiscovery.ToBattleNetEntry(products[0], "Overwatch", null);
+    Check(overwatch?.Target == "Pro" && overwatch.Name == "Overwatch" && overwatch.IsGame, "jeu Battle.net installé");
+    Check(LibraryDiscovery.ToBattleNetEntry(products[1], null, null) is null, "jeu Battle.net incomplet exclu");
+    Check(LibraryDiscovery.ToBattleNetEntry(products[2], null, null) is null, "client Battle.net exclu");
+    try { LibraryDiscovery.ParseBattleNetDatabase([0x0a, 0x10, 0x01]); throw new Exception("Erreur de lecture attendue"); }
+    catch (InvalidDataException) { Check(true, "base Battle.net tronquée refusée"); }
+
     one.IsFavorite = true;
     one.LastLaunched = DateTime.Today;
     Check(LibraryQuery.Filter([one, distinct], "a", null, Sections.Favorites, false).SequenceEqual([one]), "recherche et favoris");

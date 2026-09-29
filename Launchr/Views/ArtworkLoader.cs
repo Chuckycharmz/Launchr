@@ -33,7 +33,7 @@ public static class ArtworkLoader
 
     public static Task<Artwork> GetAsync(LibraryEntry entry)
     {
-        var request = (Artwork: entry.ArtworkPath, entry.LaunchType, Target: entry.LaunchType == "epic" ? entry.IconPath ?? "" : entry.Target);
+        var request = (Artwork: entry.ArtworkPath, entry.LaunchType, Target: entry.LaunchType is "epic" or "battlenet" ? entry.IconPath ?? "" : entry.Target);
         return cache.GetOrAdd(entry.Id + "|" + request.Artwork, _ =>
         {
             var completion = new TaskCompletionSource<Artwork>(TaskCreationOptions.RunContinuationsAsynchronously);
