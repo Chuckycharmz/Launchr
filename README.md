@@ -1,39 +1,126 @@
 # Launchr
 
-A local launcher for your Windows games and apps. WPF interface in English or French, no account and no network required.
+Lanceur local pour vos jeux et applications Windows · A local launcher for your Windows games and apps.
 
-## Getting started
+- [Français](#français)
+- [English](#english)
 
-Download `Launchr-1.1.0-win-x64.zip` from the [Releases](https://github.com/Chuckycharmz/Launchr/releases) page, extract it and double-click `Launchr.exe`. The build is self-contained: no .NET SDK or PowerShell is needed on the target PC. Windows may show a warning because the app is not signed.
+## Français
 
-To build with the .NET 8 SDK on Windows:
+Launchr rassemble au même endroit vos jeux Steam, Epic Games et Battle.net, vos applications Windows et vos propres ajouts. Aucun compte, aucune connexion réseau : tout reste sur votre PC.
+
+### Télécharger
+
+1. Ouvrez la page [Releases](https://github.com/Chuckycharmz/Launchr/releases) et téléchargez `Launchr.exe` (Windows 10 ou 11, 64 bits).
+2. Placez le fichier où vous voulez (par exemple dans un dossier `Programmes` de votre profil), puis double-cliquez dessus. Il n'y a rien à installer ni à décompresser, et .NET n'est pas requis : tout est inclus dans l'EXE.
+3. L'application n'est pas signée : Windows SmartScreen peut afficher « Windows a protégé votre ordinateur ». Cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
+
+### Utiliser
+
+- Au démarrage, Launchr ouvre vos **Favoris** (séparés en Jeux et Applications) et actualise la bibliothèque. **Actualiser** (F5) relance la recherche dans toutes les sources.
+- La barre du bas indique l'état de chaque source : Steam, Epic Games, Battle.net et Applications Windows sont **trouvées** (avec le nombre d'éléments), **introuvables** ou en **erreur**. Le bouton ↻ à côté d'une source la rafraîchit seule, sans toucher aux autres.
+- **Rechercher** : Ctrl+F. Filtrez par source et triez avec les listes déroulantes.
+- L'étoile d'une carte l'ajoute aux favoris ; le crayon permet de la renommer ou de changer son image (clic droit : mêmes actions).
+- **Ajouter** (Ctrl+N) : choisissez un raccourci `.lnk` ou un programme `.exe`. Pour un `.exe`, vous pouvez indiquer des **arguments de lancement** et un **dossier de travail** (facultatifs) ; un raccourci `.lnk` garde ses propres réglages. Un ajout manuel peut être retiré sans désinstaller le programme.
+- **Paramètres** (Ctrl+,) : langue, catégories visibles (Jeux / Applications) et dossier de données. Au premier lancement, Launchr suit la langue de Windows (français si Windows est en français, sinon anglais) ; votre choix est ensuite **mémorisé**.
+- En cas de problème, Launchr affiche un message clair ; les détails techniques sont enregistrés dans le journal `launchr.log`.
+
+### Vos données
+
+Tout est enregistré dans `%LOCALAPPDATA%\Launchr` :
+
+- `library.json` : favoris, ajouts manuels, noms et images personnalisés, affichage et langue ;
+- `images\` : copies des images que vous avez choisies ;
+- `launchr.log` : journal des erreurs (détails techniques).
+
+Si `library.json` devient illisible, une copie `library.illisible-<date>.json` est conservée dans le même dossier.
+
+### Désinstaller
+
+1. Fermez Launchr et supprimez `Launchr.exe`.
+2. Pour effacer aussi vos réglages, supprimez le dossier `%LOCALAPPDATA%\Launchr`.
+3. Facultatif : supprimez `%TEMP%\.net\Launchr`, où Windows extrait les bibliothèques de l'EXE au lancement.
+
+Launchr ne modifie ni le registre ni vos jeux : rien d'autre n'est à nettoyer.
+
+### Limites
+
+- Seuls Steam, Epic Games et Battle.net sont détectés automatiquement ; ajoutez les jeux d'autres lanceurs par leur raccourci ou leur `.exe`.
+- Un jeu Battle.net inconnu de Launchr est lancé avec son code produit, que Battle.net peut refuser : ajoutez alors son raccourci.
+- Une application du Microsoft Store désinstallée entre deux actualisations peut ne pas signaler d'erreur ; actualisez pour la retirer.
+
+### Développement
+
+**Prérequis** : Windows, [SDK .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0), PowerShell 5.1 ou 7.
 
 ```powershell
-dotnet build .\Launchr\Launchr.csproj -c Release
-dotnet run --project .\Launchr.Tests\Launchr.Tests.csproj
-dotnet publish .\Launchr\Launchr.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o .\publish\win-x64
+.\build.ps1 -Task Build     # compile en Release
+.\build.ps1 -Task Test      # exécute les tests (Launchr.Tests, application console)
+.\build.ps1 -Task Publish   # publie artifacts\publish\Launchr.exe
 ```
 
-The publish folder contains the executable to distribute and `THIRD-PARTY-NOTICES.txt` (Lucide icons license); keep them together. Source code lives in `Launchr/`, tests in `Launchr.Tests/`.
+- `Publish` produit un seul fichier `Launchr.exe` autonome (`win-x64`, fichier unique compressé, sans `.pdb`) et échoue si le dossier contient autre chose.
+- Les licences tierces (`THIRD-PARTY-NOTICES.txt`, runtime .NET) et ce guide sont intégrés à l'EXE : `Launchr.exe --export-licenses <dossier>` les extrait. La commande refuse d'écraser un fichier existant (code de sortie 1).
+- Code : `Launchr/` (WPF, MVVM ; noyau sans dépendance WPF dans `Launchr/Core`), tests : `Launchr.Tests/`.
+- Textes de l'interface : `Launchr/Resources/Strings.fr.xaml` et `Strings.en.xaml`, qui doivent avoir exactement les mêmes clés (vérifié par les tests).
+- Logo : `Launchr/Assets/Launchr.png` ; après l'avoir remplacé, lancez `.\tools\make-icon.ps1` pour régénérer l'icône de l'EXE.
 
-The source logo is `Launchr/Assets/Launchr.png`. After replacing it, run `./tools/make-icon.ps1` on Windows to regenerate the multi-resolution executable icon before publishing.
+## English
 
-UI strings live in `Launchr/Resources/Strings.en.xaml` and `Strings.fr.xaml` (same keys). The app always starts in English; French can be selected in Settings and applies immediately, without being remembered.
+Launchr gathers your Steam, Epic Games and Battle.net games, your Windows apps and your own additions in one place. No account, no network connection: everything stays on your PC.
 
-## Usage
+### Download
 
-Launchr opens on Favorites, split into Games and Apps, and refreshes its library at startup and with Refresh (F5). Sources: app IDs returned by `shell:AppsFolder` (which already includes Start menu shortcuts), `appmanifest_*.acf` manifests from the Steam libraries listed in `libraryfolders.vdf`, Epic Games `*.item` manifests (`%ProgramData%\Epic\EpicGamesLauncher\Data\Manifests`) and the Battle.net product database (`%ProgramData%\Battle.net\Agent\product.db`). Only Steam games whose `steamapps/common` folder exists are kept; for Epic Games, DLCs and incomplete installs are skipped and games are launched through the Epic launcher; for Battle.net, only games marked playable are kept and they are launched with `Battle.net.exe --exec="launch <code>"`. Games from other launchers can be added manually through their shortcut or `.exe`.
+1. Open the [Releases](https://github.com/Chuckycharmz/Launchr/releases) page and download `Launchr.exe` (Windows 10 or 11, 64-bit).
+2. Put the file wherever you like (for example a `Programs` folder in your profile) and double-click it. There is nothing to install or extract, and .NET is not required: everything is bundled in the EXE.
+3. The app is not signed, so Windows SmartScreen may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
-Search is instant (Ctrl+F). Source and sort are picked from the drop-downs. Each card's star toggles favorites and the pencil lets you rename it or change its image; right-click opens the same actions. The add button (Ctrl+N) accepts `.lnk` or `.exe` files; manual additions can be removed without uninstalling the program. The last launch from Launchr feeds Recent.
+### Use
 
-Settings (Ctrl+,) lets you pick the language and turn off the Games or Apps section: its items are then hidden everywhere, favorites included, without being deleted. At least one category stays on. Preferences, additions and image copies are stored in `%LOCALAPPDATA%\Launchr`.
+- At startup, Launchr opens your **Favorites** (split into Games and Apps) and refreshes the library. **Refresh** (F5) scans every source again.
+- The bottom bar shows the state of each source: Steam, Epic Games, Battle.net and Windows apps are **found** (with their item count), **not found** or in **error**. The ↻ button next to a source refreshes that source only, leaving the others untouched.
+- **Search**: Ctrl+F. Filter by source and sort with the drop-downs.
+- A card's star adds it to favorites; the pencil lets you rename it or change its image (right-click: same actions).
+- **Add** (Ctrl+N): pick a `.lnk` shortcut or an `.exe` program. For an `.exe`, you can set optional **launch arguments** and a **working folder**; a `.lnk` shortcut keeps its own settings. A manual addition can be removed without uninstalling the program.
+- **Settings** (Ctrl+,): language, visible categories (Games / Apps) and data folder. On first launch, Launchr follows the Windows language (French if Windows is in French, English otherwise); your choice is then **remembered**.
+- When something goes wrong, Launchr shows a clear message; technical details are written to the `launchr.log` log file.
 
-## Limitations and manual checks
+### Your data
 
-- Games from launchers other than Steam, Epic Games and Battle.net are not detected automatically. Battle.net games unknown to Launchr are launched with their product code, which Battle.net may not accept; add their shortcut manually if needed. A Steam game whose folder was deleted is ignored; a manually added shortcut that later breaks stays visible and shows an error on launch.
-- Windows apps are launched through their AppsFolder ID. A Store app uninstalled between two refreshes may not report a synchronous error from Explorer; refresh to remove its entry.
-- Shortcut names are not enough to reliably tell whether an app is a game. Steam, Epic Games and Battle.net titles are classified as Games; other detected apps are classified as Apps.
-- Distinct items with the same name stay separate; identical shortcuts to the same target and identical Steam/Windows IDs are deduplicated. Some sources may be read partially under security restrictions; the bottom bar shows how many sources failed.
-- Recommended manual checks: add a `.lnk`, launch it and check its arguments/working folder, mark it as favorite, rename it, pick an image, close/reopen, remove the addition, try a deleted shortcut, shrink then enlarge the window and change the Windows display scale. Also test a game located in a second Steam library on the target PC.
+Everything is stored in `%LOCALAPPDATA%\Launchr`:
 
-Technical docs: [WPF](https://learn.microsoft.com/dotnet/desktop/wpf/overview/); [single-file self-contained publishing](https://learn.microsoft.com/dotnet/core/deploying/single-file/overview).
+- `library.json`: favorites, manual additions, custom names and images, view and language;
+- `images\`: copies of the images you picked;
+- `launchr.log`: error log (technical details).
+
+If `library.json` becomes unreadable, a `library.illisible-<date>.json` copy is kept in the same folder.
+
+### Uninstall
+
+1. Close Launchr and delete `Launchr.exe`.
+2. To also erase your settings, delete the `%LOCALAPPDATA%\Launchr` folder.
+3. Optional: delete `%TEMP%\.net\Launchr`, where Windows extracts the EXE's libraries at launch.
+
+Launchr doesn't change the registry or your games: there is nothing else to clean up.
+
+### Limitations
+
+- Only Steam, Epic Games and Battle.net are detected automatically; add games from other launchers through their shortcut or `.exe`.
+- A Battle.net game unknown to Launchr is launched with its product code, which Battle.net may reject: add its shortcut instead.
+- A Microsoft Store app uninstalled between two refreshes may not report an error; refresh to remove it.
+
+### Development
+
+**Requirements**: Windows, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), PowerShell 5.1 or 7.
+
+```powershell
+.\build.ps1 -Task Build     # Release build
+.\build.ps1 -Task Test      # runs the tests (Launchr.Tests console app)
+.\build.ps1 -Task Publish   # publishes artifacts\publish\Launchr.exe
+```
+
+- `Publish` produces a single self-contained `Launchr.exe` (`win-x64`, compressed single file, no `.pdb`) and fails if the folder contains anything else.
+- Third-party licenses (`THIRD-PARTY-NOTICES.txt`, .NET runtime) and this guide are embedded in the EXE: `Launchr.exe --export-licenses <folder>` extracts them. The command refuses to overwrite an existing file (exit code 1).
+- Code: `Launchr/` (WPF, MVVM; WPF-free core in `Launchr/Core`), tests: `Launchr.Tests/`.
+- UI strings: `Launchr/Resources/Strings.fr.xaml` and `Strings.en.xaml`, which must have exactly the same keys (checked by the tests).
+- Logo: `Launchr/Assets/Launchr.png`; after replacing it, run `.\tools\make-icon.ps1` to regenerate the EXE icon.

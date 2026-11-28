@@ -192,6 +192,15 @@ try
     var merged = LibraryDiscovery.Merge([oldSteam, keptEpic, keptApp], steamScan);
     Check(merged.Contains(keptEpic) && merged.Contains(keptApp) && !merged.Contains(oldSteam) && merged.Count(entry => entry.Source == "Steam") == 1
         && merged.Single(entry => entry.Source == "Steam").Target == "42", "RefreshSingleSourceKeepsOtherEntries");
+
+    var exportFolder = Path.Combine(root, "licences exportées");
+    (string, Func<Stream>)[] notices = [("NOTICES.txt", () => new MemoryStream("licence"u8.ToArray())), ("README.md", () => new MemoryStream("guide"u8.ToArray()))];
+    NoticeExport.Export(notices, exportFolder);
+    var refused = false;
+    try { NoticeExport.Export([("NEW.txt", () => new MemoryStream("x"u8.ToArray())), ("README.md", () => new MemoryStream("écrasé"u8.ToArray()))], exportFolder); }
+    catch (IOException) { refused = true; }
+    Check(File.ReadAllText(Path.Combine(exportFolder, "NOTICES.txt")) == "licence" && refused && File.ReadAllText(Path.Combine(exportFolder, "README.md")) == "guide"
+        && !File.Exists(Path.Combine(exportFolder, "NEW.txt")), "ExportLicensesRefusesToOverwrite");
     Console.WriteLine($"{passed} tests réussis.");
 }
 finally { Directory.Delete(root, true); }

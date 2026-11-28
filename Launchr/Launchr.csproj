@@ -7,12 +7,36 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Launchr</AssemblyName>
     <Product>Launchr</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <ApplicationIcon>Assets\Launchr.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <!-- Publication : un seul Launchr.exe autonome (build.ps1 -Task Publish). Pas de découpage : WPF ne le supporte pas. -->
+  <PropertyGroup>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\Launchr.png" />
-    <None Include="..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.txt" LogicalName="Launchr.Notices.THIRD-PARTY-NOTICES.txt" />
+    <EmbeddedResource Include="..\README.md" LogicalName="Launchr.Notices.README.md" />
   </ItemGroup>
+  <!-- L'EXE autonome embarque le runtime .NET : ses licences sont intégrées et exportées par l'option export-licenses. -->
+  <Target Name="EmbedRuntimeNotices" AfterTargets="ResolveFrameworkReferences" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <_LaunchrRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(FrameworkName)' == 'Microsoft.NETCore.App' Or '%(FrameworkName)' == 'Microsoft.WindowsDesktop.App'" />
+      <_LaunchrRuntimeNotice Include="@(_LaunchrRuntimePack->'%(PackageDirectory)\LICENSE.TXT');@(_LaunchrRuntimePack->'%(PackageDirectory)\LICENSE');@(_LaunchrRuntimePack->'%(PackageDirectory)\THIRD-PARTY-NOTICES.TXT')" />
+      <EmbeddedResource Include="@(_LaunchrRuntimeNotice)" Condition="Exists('%(_LaunchrRuntimeNotice.FullPath)')" LogicalName="Launchr.Notices.%(_LaunchrRuntimeNotice.FrameworkName)-%(_LaunchrRuntimeNotice.Filename).txt" />
+    </ItemGroup>
+  </Target>
 </Project>

@@ -45,3 +45,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-------------------------------------------------------------------------------
+.NET runtime and Windows Desktop runtime (WPF)
+-------------------------------------------------------------------------------
+Launchr.exe is self-contained: it bundles the .NET 8 runtime and the Windows
+Desktop runtime, Copyright (c) .NET Foundation and Contributors, released under
+the MIT License. Their full license and third-party notices are embedded in
+Launchr.exe and written next to this file by:
+
+    Launchr.exe --export-licenses <folder>
+
+(Microsoft.NETCore.App-LICENSE.txt, Microsoft.NETCore.App-THIRD-PARTY-NOTICES.txt,
+Microsoft.WindowsDesktop.App-LICENSE.txt)
