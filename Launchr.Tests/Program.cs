@@ -120,6 +120,17 @@ try
     var english = Keys("en");
     var french = Keys("fr");
     Check(english.Count > 0 && english.SetEquals(french), "DictionariesHaveSameKeys" + (english.SetEquals(french) ? "" : " : " + string.Join(", ", english.Except(french).Concat(french.Except(english)))));
+
+    var concurrent = new LibraryStore(Path.Combine(root, "concurrent"));
+    var saves = Enumerable.Range(0, 16).Select(index => Task.Run(() => concurrent.Save(new LibraryData { View = index % 2 == 0 ? "Grille" : "Liste", Manual = [new LibraryEntry { Id = "manual:" + index, Name = new string('x', 20000) }] }))).ToArray();
+    Task.WaitAll(saves);
+    var concurrentData = concurrent.Load();
+    var leftovers = Directory.EnumerateFiles(concurrent.DirectoryPath, "*.tmp").Count();
+    Directory.CreateDirectory(Path.Combine(root, "bloque", "library.json"));
+    var blocked = new LibraryStore(Path.Combine(root, "bloque"));
+    var blockedFailed = false;
+    try { blocked.Save(new LibraryData()); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { blockedFailed = true; }
+    Check(concurrentData.Manual.Count == 1 && leftovers == 0 && blockedFailed && !Directory.EnumerateFiles(blocked.DirectoryPath, "*.tmp").Any(), "SaveUsesUniqueTempFile");
     Console.WriteLine($"{passed} tests réussis.");
 }
 finally { Directory.Delete(root, true); }

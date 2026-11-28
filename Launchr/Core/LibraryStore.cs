@@ -31,12 +31,28 @@ public sealed class LibraryStore(string? directory = null)
         return data;
     }
 
+    // Un seul enregistrement à la fois dans ce processus ; le nom temporaire unique protège aussi d'une autre instance.
+    private static readonly object SaveGate = new();
+
     public void Save(LibraryData data)
     {
-        Directory.CreateDirectory(DirectoryPath);
-        var temporary = DataPath + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(temporary, DataPath, true);
+        var json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
+        lock (SaveGate)
+        {
+            Directory.CreateDirectory(DirectoryPath);
+            var temporary = Path.Combine(DirectoryPath, $"library.json.{Guid.NewGuid():N}.tmp");
+            try
+            {
+                File.WriteAllText(temporary, json);
+                File.Move(temporary, DataPath, true);
+            }
+            catch
+            {
+                try { File.Delete(temporary); }
+                catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException) { }
+                throw;
+            }
+        }
     }
 
     public string CopyImage(string file)
