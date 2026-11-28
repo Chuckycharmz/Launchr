@@ -328,6 +328,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void Play(object? parameter)
     {
         if (parameter is not LibraryEntry entry) return;
+        if (EntryLauncher.Problem(entry) is { } problem)
+        {
+            ShowError(Loc.Format("Error.Launch", entry.DisplayName), problem);
+            return;
+        }
         try
         {
             EntryLauncher.Launch(entry);

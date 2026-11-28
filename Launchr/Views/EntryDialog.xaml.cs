@@ -17,6 +17,9 @@ public partial class EntryDialog : Window
     public string? NewImagePath { get; private set; }
     public bool ClearImage { get; private set; }
     public bool RemoveRequested { get; private set; }
+    public bool HasLaunchOptions => LaunchOptions.Visibility == Visibility.Visible;
+    public string? LaunchArguments => HasLaunchOptions && !string.IsNullOrWhiteSpace(ArgumentsBox.Text) ? ArgumentsBox.Text.Trim() : null;
+    public string? WorkingFolder => HasLaunchOptions && !string.IsNullOrWhiteSpace(WorkingDirectoryBox.Text) ? WorkingDirectoryBox.Text.Trim() : null;
 
     public EntryDialog(LibraryEntry? entry, bool allowGames = true, bool allowApps = true)
     {
@@ -56,6 +59,12 @@ public partial class EntryDialog : Window
             BrowseButton.Visibility = Visibility.Collapsed;
             PathHint.Text = Loc.Get(entry.IsManual ? "Dialog.ManualTargetHint" : "Dialog.DetectedTargetHint");
             RemoveButton.Visibility = entry.IsManual ? Visibility.Visible : Visibility.Collapsed;
+            if (entry.IsManual && entry.LaunchType == "file")
+            {
+                ArgumentsBox.Text = entry.Arguments ?? "";
+                WorkingDirectoryBox.Text = entry.WorkingDirectory ?? "";
+                LaunchOptions.Visibility = Visibility.Visible;
+            }
             Loaded += (_, _) => { NameBox.Focus(); NameBox.SelectAll(); };
         }
         UpdatePreview();
@@ -90,10 +99,24 @@ public partial class EntryDialog : Window
         var picker = new OpenFileDialog { Title = Loc.Get("Dialog.PickTarget"), Filter = Loc.Get("Dialog.TargetFilter"), CheckFileExists = true, DereferenceLinks = false };
         if (picker.ShowDialog(this) != true) return;
         PathBox.Text = picker.FileName;
+        // Les raccourcis .lnk conservent leurs propres arguments : options réservées aux .exe.
+        LaunchOptions.Visibility = IsExecutable(picker.FileName) ? Visibility.Visible : Visibility.Collapsed;
         if (string.IsNullOrWhiteSpace(NameBox.Text)) NameBox.Text = Path.GetFileNameWithoutExtension(picker.FileName);
         HideError();
         NameBox.Focus();
         NameBox.SelectAll();
+    }
+
+    private static bool IsExecutable(string path) => path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+
+    private void BrowseFolder(object sender, RoutedEventArgs args)
+    {
+        var picker = new OpenFolderDialog { Title = Loc.Get("Dialog.PickFolder") };
+        var current = WorkingDirectoryBox.Text.Trim();
+        if (Directory.Exists(current)) picker.InitialDirectory = current;
+        else if (Path.GetDirectoryName(TargetPath) is { } folder && Directory.Exists(folder)) picker.InitialDirectory = folder;
+        if (picker.ShowDialog(this) != true) return;
+        WorkingDirectoryBox.Text = picker.FolderName;
     }
 
     private void BrowseImage(object sender, RoutedEventArgs args)
@@ -123,6 +146,8 @@ public partial class EntryDialog : Window
             return;
         }
         if (EntryName.Length == 0) { ShowError(Loc.Get("Dialog.ErrorNoName")); NameBox.Focus(); return; }
+        if (HasLaunchOptions && ArgumentsBox.Text.IndexOfAny(['\r', '\n']) >= 0) { ShowError(Loc.Get("Dialog.ErrorBadArguments")); ArgumentsBox.Focus(); return; }
+        if (WorkingFolder is { } folder && (!Path.IsPathFullyQualified(folder) || !Directory.Exists(folder))) { ShowError(Loc.Get("Dialog.ErrorBadFolder")); WorkingDirectoryBox.Focus(); return; }
         DialogResult = true;
     }
 

@@ -7,8 +7,23 @@ public static class EntryLauncher
     public static void Launch(LibraryEntry entry)
     {
         if (entry.LaunchType is "file" or "shortcut" && !File.Exists(entry.Target))
-            throw CoreText.UserFacing(new FileNotFoundException(CoreText.Pick("The file or shortcut no longer exists. Edit the entry or refresh the library.", "Le fichier ou raccourci n'existe plus. Modifiez l'entrée ou actualisez la bibliothèque."), entry.Target));
+            throw CoreText.UserFacing(new FileNotFoundException(TargetMissing, entry.Target));
+        if (Problem(entry) is { } problem) throw CoreText.UserFacing(new DirectoryNotFoundException(problem));
+        if (Process.Start(CreateStartInfo(entry)) is null) throw CoreText.UserFacing(new InvalidOperationException(CoreText.Pick("Windows couldn't start this item.", "Windows n'a pas pu démarrer cet élément.")));
+    }
 
+    // Vérifications préalables, avec un message localisé plutôt qu'une exception.
+    public static string? Problem(LibraryEntry entry)
+    {
+        if (entry.LaunchType is "file" or "shortcut" && !File.Exists(entry.Target)) return TargetMissing;
+        if (entry.LaunchType == "file" && !string.IsNullOrWhiteSpace(entry.WorkingDirectory) && !Directory.Exists(entry.WorkingDirectory))
+            return CoreText.Pick($"The working folder no longer exists: {entry.WorkingDirectory}. Edit the entry to choose another one.",
+                $"Le dossier de travail n'existe plus : {entry.WorkingDirectory}. Modifiez l'entrée pour en choisir un autre.");
+        return null;
+    }
+
+    public static ProcessStartInfo CreateStartInfo(LibraryEntry entry)
+    {
         ProcessStartInfo info = entry.LaunchType switch
         {
             "app" => AppStart(entry.Target),
@@ -18,9 +33,16 @@ public static class EntryLauncher
             _ => new ProcessStartInfo(entry.Target)
         };
         info.UseShellExecute = true;
-        if (entry.LaunchType == "file") info.WorkingDirectory = Path.GetDirectoryName(entry.Target) ?? "";
-        if (Process.Start(info) is null) throw CoreText.UserFacing(new InvalidOperationException(CoreText.Pick("Windows couldn't start this item.", "Windows n'a pas pu démarrer cet élément.")));
+        // Les raccourcis .lnk gardent leurs propres arguments et dossier de travail.
+        if (entry.LaunchType == "file")
+        {
+            info.WorkingDirectory = string.IsNullOrWhiteSpace(entry.WorkingDirectory) ? Path.GetDirectoryName(entry.Target) ?? "" : entry.WorkingDirectory;
+            if (!string.IsNullOrWhiteSpace(entry.Arguments)) info.Arguments = entry.Arguments.Trim();
+        }
+        return info;
     }
+
+    private static string TargetMissing => CoreText.Pick("The file or shortcut no longer exists. Edit the entry or refresh the library.", "Le fichier ou raccourci n'existe plus. Modifiez l'entrée ou actualisez la bibliothèque.");
 
     private static ProcessStartInfo SteamStart(string id)
     {

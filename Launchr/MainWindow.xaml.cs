@@ -74,6 +74,11 @@ public partial class MainWindow : Window
             LaunchType = dialog.TargetPath.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? "shortcut" : "file"
         };
         if (edited.IsManual) edited.Kind = dialog.EntryKind;
+        if (edited.IsManual && edited.LaunchType == "file")
+        {
+            edited.Arguments = dialog.LaunchArguments;
+            edited.WorkingDirectory = dialog.WorkingFolder;
+        }
         try
         {
             var image = dialog.ClearImage ? null : dialog.NewImagePath is null ? entry?.CustomImagePath : model.CopyImage(dialog.NewImagePath);

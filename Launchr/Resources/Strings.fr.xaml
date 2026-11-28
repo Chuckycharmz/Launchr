@@ -162,4 +162,11 @@
     <sys:String x:Key="Dialog.ErrorNoTarget">Choisissez d'abord un programme (.exe) ou un raccourci (.lnk).</sys:String>
     <sys:String x:Key="Dialog.ErrorBadTarget">Ce fichier n'existe plus ou n'est ni un programme .exe ni un raccourci .lnk.</sys:String>
     <sys:String x:Key="Dialog.ErrorNoName">Indiquez le nom à afficher dans Launchr.</sys:String>
+    <sys:String x:Key="Dialog.Arguments">Arguments de lancement</sys:String>
+    <sys:String x:Key="Dialog.ArgumentsHint">Facultatif. Transmis au programme au lancement, par exemple -windowed.</sys:String>
+    <sys:String x:Key="Dialog.WorkingDirectory">Dossier de travail</sys:String>
+    <sys:String x:Key="Dialog.WorkingDirectoryHint">Facultatif. Laissez vide pour utiliser le dossier du programme.</sys:String>
+    <sys:String x:Key="Dialog.PickFolder">Choisir le dossier de travail</sys:String>
+    <sys:String x:Key="Dialog.ErrorBadFolder">Ce dossier de travail n'existe pas. Choisissez un dossier existant ou laissez le champ vide.</sys:String>
+    <sys:String x:Key="Dialog.ErrorBadArguments">Les arguments de lancement doivent tenir sur une seule ligne.</sys:String>
 </ResourceDictionary>

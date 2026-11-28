@@ -162,4 +162,11 @@
     <sys:String x:Key="Dialog.ErrorNoTarget">Choose a program (.exe) or a shortcut (.lnk) first.</sys:String>
     <sys:String x:Key="Dialog.ErrorBadTarget">This file no longer exists, or it isn't an .exe program or .lnk shortcut.</sys:String>
     <sys:String x:Key="Dialog.ErrorNoName">Enter the name to show in Launchr.</sys:String>
+    <sys:String x:Key="Dialog.Arguments">Launch arguments</sys:String>
+    <sys:String x:Key="Dialog.ArgumentsHint">Optional. Passed to the program at launch, for example -windowed.</sys:String>
+    <sys:String x:Key="Dialog.WorkingDirectory">Working folder</sys:String>
+    <sys:String x:Key="Dialog.WorkingDirectoryHint">Optional. Leave empty to use the program's folder.</sys:String>
+    <sys:String x:Key="Dialog.PickFolder">Choose the working folder</sys:String>
+    <sys:String x:Key="Dialog.ErrorBadFolder">This working folder doesn't exist. Choose an existing folder or leave the field empty.</sys:String>
+    <sys:String x:Key="Dialog.ErrorBadArguments">Launch arguments must fit on a single line.</sys:String>
 </ResourceDictionary>

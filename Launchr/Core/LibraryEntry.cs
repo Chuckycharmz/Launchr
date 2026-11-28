@@ -24,6 +24,9 @@ public sealed class LibraryEntry : INotifyPropertyChanged
     public string Kind { get => kind; set { if (Set(ref kind, value)) Raise(nameof(IsGame)); } }
     public string LaunchType { get; set; } = "file";
     public string Target { get; set; } = "";
+    // Uniquement pour les ajouts manuels .exe ; null conserve le comportement d'origine.
+    public string? Arguments { get; set; }
+    public string? WorkingDirectory { get; set; }
     public string? ImagePath { get => imagePath; set { if (Set(ref imagePath, value)) Raise(nameof(ArtworkPath)); } }
     public string? CustomImagePath { get => customImagePath; set { if (Set(ref customImagePath, value)) Raise(nameof(ArtworkPath)); } }
     public bool IsManual { get; set; }

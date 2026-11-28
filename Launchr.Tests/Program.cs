@@ -131,6 +131,37 @@ try
     var blockedFailed = false;
     try { blocked.Save(new LibraryData()); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { blockedFailed = true; }
     Check(concurrentData.Manual.Count == 1 && leftovers == 0 && blockedFailed && !Directory.EnumerateFiles(blocked.DirectoryPath, "*.tmp").Any(), "SaveUsesUniqueTempFile");
+
+    var program = Path.Combine(root, "Program Files", "Jeu", "jeu.exe");
+    Directory.CreateDirectory(Path.GetDirectoryName(program)!);
+    File.WriteAllText(program, "");
+    var workFolder = Path.Combine(root, "Dossier de travail");
+    Directory.CreateDirectory(workFolder);
+    var manualStore = new LibraryStore(Path.Combine(root, "manuel"));
+    manualStore.Save(new LibraryData { Manual = [new LibraryEntry { Id = "manual:args", Name = "Jeu", IsManual = true, Target = program, Arguments = "-windowed \"profil 2\"", WorkingDirectory = workFolder }] });
+    var manualEntry = manualStore.Load().Manual.Single();
+    Check(manualEntry.Arguments == "-windowed \"profil 2\"" && manualEntry.WorkingDirectory == workFolder, "ManualEntryRoundTripsArgumentsAndWorkingDirectory");
+
+    var withFolder = EntryLauncher.CreateStartInfo(manualEntry);
+    var withoutFolder = EntryLauncher.CreateStartInfo(new LibraryEntry { Target = program });
+    var shortcutInfo = EntryLauncher.CreateStartInfo(new LibraryEntry { LaunchType = "shortcut", Target = program, Arguments = "-ignored", WorkingDirectory = workFolder });
+    Check(withFolder.WorkingDirectory == workFolder && withFolder.Arguments == "-windowed \"profil 2\"" && withFolder.FileName == program
+        && withoutFolder.WorkingDirectory == Path.GetDirectoryName(program) && withoutFolder.Arguments.Length == 0
+        && shortcutInfo.Arguments.Length == 0 && shortcutInfo.WorkingDirectory.Length == 0, "LauncherUsesWorkingDirectoryWhenSet");
+
+    var missingFolder = new LibraryEntry { Target = program, WorkingDirectory = Path.Combine(root, "absent") };
+    CoreText.French = true;
+    var frenchProblem = EntryLauncher.Problem(missingFolder);
+    CoreText.French = false;
+    var englishProblem = EntryLauncher.Problem(missingFolder);
+    Check(frenchProblem?.Contains("dossier de travail") == true && englishProblem?.Contains("working folder") == true && EntryLauncher.Problem(manualEntry) is null, "LauncherRejectsMissingWorkingDirectory");
+
+    var oldLibrary = new LibraryStore(Path.Combine(root, "ancienne-bibliotheque"));
+    Directory.CreateDirectory(oldLibrary.DirectoryPath);
+    File.WriteAllText(Path.Combine(oldLibrary.DirectoryPath, "library.json"), $$"""{ "Manual": [ { "Id": "manual:old", "Name": "Ancien", "Source": "manual", "Kind": "Jeu", "LaunchType": "file", "Target": "{{program.Replace("\\", "\\\\")}}", "IsManual": true, "IsFavorite": false } ], "Preferences": {}, "View": "Grille", "ShowGames": true, "ShowApps": true }""");
+    var oldEntry = oldLibrary.Load().Manual.Single();
+    var oldInfo = EntryLauncher.CreateStartInfo(oldEntry);
+    Check(oldEntry.Arguments is null && oldEntry.WorkingDirectory is null && oldEntry.IsGame && oldInfo.WorkingDirectory == Path.GetDirectoryName(program) && oldInfo.Arguments.Length == 0 && EntryLauncher.Problem(oldEntry) is null, "OldLibraryWithoutNewFieldsLoads");
     Console.WriteLine($"{passed} tests réussis.");
 }
 finally { Directory.Delete(root, true); }
