@@ -162,6 +162,36 @@ try
     var oldEntry = oldLibrary.Load().Manual.Single();
     var oldInfo = EntryLauncher.CreateStartInfo(oldEntry);
     Check(oldEntry.Arguments is null && oldEntry.WorkingDirectory is null && oldEntry.IsGame && oldInfo.WorkingDirectory == Path.GetDirectoryName(program) && oldInfo.Arguments.Length == 0 && EntryLauncher.Problem(oldEntry) is null, "OldLibraryWithoutNewFieldsLoads");
+
+    Directory.CreateDirectory(Path.Combine(secondDisk, "steamapps", "common", "Example Game"));
+    var epicManifests = Path.Combine(root, "EpicManifests");
+    Directory.CreateDirectory(epicManifests);
+    File.Copy(EpicManifest("Example", "Example"), Path.Combine(epicManifests, "valid.item"));
+    var battleNetDatabase = Path.Combine(root, "Battle.net", "product.db");
+    Directory.CreateDirectory(Path.GetDirectoryName(battleNetDatabase)!);
+    File.WriteAllBytes(battleNetDatabase, [.. Install("prometheus", "pro", blizzardGame, true)]);
+    var nowhere = new LibraryDiscovery(new DiscoveryLocations([Path.Combine(root, "sans-steam")], Path.Combine(root, "sans-epic"), Path.Combine(root, "sans-bnet", "product.db")));
+    var missingSteam = nowhere.ScanSource("Steam", []);
+    var missingEpic = nowhere.ScanSource("Epic", []);
+    var missingBattleNet = nowhere.ScanSource("BattleNet", []);
+    Check(missingSteam.Status == new SourceStatus("Steam", SourceState.NotInstalled, 0, null) && missingSteam.Entries.Count == 0
+        && missingEpic.Status.State == SourceState.NotInstalled && missingBattleNet.Status.State == SourceState.NotInstalled, "MissingSteamReportsNotInstalled");
+
+    File.WriteAllText(Path.Combine(epicManifests, "corrupt.item"), "{ pas du json");
+    var fixtures = new LibraryDiscovery(new DiscoveryLocations([steam], epicManifests, battleNetDatabase));
+    var steamScan = fixtures.ScanSource("Steam", []);
+    var epicScan = fixtures.ScanSource("Epic", []);
+    var battleNetScan = fixtures.ScanSource("BattleNet", []);
+    Check(epicScan.Status.State == SourceState.Error && epicScan.Status.Count == 1 && epicScan.Entries.Count == 1 && epicScan.Status.Detail?.Contains("corrupt.item") == true
+        && steamScan.Status == new SourceStatus("Steam", SourceState.Found, 1, null) && steamScan.Entries.Single().Target == "42"
+        && battleNetScan.Status == new SourceStatus("BattleNet", SourceState.Found, 1, null), "CorruptManifestReportsError");
+
+    var oldSteam = new LibraryEntry { Id = "steam:7", Name = "Ancien jeu", Source = "Steam", Kind = "Jeu", LaunchType = "steam", Target = "7" };
+    var keptEpic = new LibraryEntry { Id = "epic:Other", Name = "Autre", Source = "Epic Games", Kind = "Jeu", LaunchType = "epic", Target = "ns:item:Other" };
+    var keptApp = new LibraryEntry { Id = "app:Notepad", Name = "Bloc-notes", Source = "Windows", LaunchType = "app", Target = "Notepad" };
+    var merged = LibraryDiscovery.Merge([oldSteam, keptEpic, keptApp], steamScan);
+    Check(merged.Contains(keptEpic) && merged.Contains(keptApp) && !merged.Contains(oldSteam) && merged.Count(entry => entry.Source == "Steam") == 1
+        && merged.Single(entry => entry.Source == "Steam").Target == "42", "RefreshSingleSourceKeepsOtherEntries");
     Console.WriteLine($"{passed} tests réussis.");
 }
 finally { Directory.Delete(root, true); }

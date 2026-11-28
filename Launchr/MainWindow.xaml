@@ -647,6 +647,10 @@
 
             <Border Grid.Row="4" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Padding="0,10,0,12">
                 <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
@@ -670,6 +674,41 @@
                     </StackPanel>
                     <TextBlock Grid.Column="1" Text="{DynamicResource Shortcuts.Hint}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"
                                Visibility="{Binding IsCompact, Converter={StaticResource HiddenIf}}"/>
+                    <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" ItemsSource="{Binding SourceStatuses}" Focusable="False"
+                                  AutomationProperties.Name="{DynamicResource A11y.Sources}" Visibility="{Binding HasSourceStatuses, Converter={StaticResource VisibleIf}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Chip.Soft}" Margin="0,0,8,4" Padding="9,2,3,2" ToolTip="{Binding Tooltip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" VerticalAlignment="Center">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{StaticResource Accent}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource Text.Muted}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource Danger}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Caption}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource Button.Icon}" Width="24" Height="24" Margin="4,0,0,0" views:Ui.Icon="{StaticResource Icon.RefreshCw}" views:Ui.IconSize="12"
+                                                Command="{Binding DataContext.RefreshSourceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Source}"
+                                                ToolTip="{DynamicResource Action.RefreshSource}" AutomationProperties.Name="{Binding RefreshLabel}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </Grid>
             </Border>
         </Grid>

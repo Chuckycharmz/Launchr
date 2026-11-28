@@ -5,20 +5,89 @@ using Microsoft.Win32;
 
 namespace Launchr.Core;
 
-public sealed class LibraryDiscovery
-{
-    public List<string> Warnings { get; } = [];
+public enum SourceState { Found, NotInstalled, Error }
 
-    public IReadOnlyList<LibraryEntry> Scan()
+// Detail : texte technique destiné au journal, jamais affiché tel quel.
+public sealed record SourceStatus(string Source, SourceState State, int Count, string? Detail);
+
+public sealed record SourceScan(SourceStatus Status, IReadOnlyList<LibraryEntry> Entries);
+
+public sealed record DiscoveryLocations(IReadOnlyList<string> SteamRoots, string EpicManifests, string BattleNetDatabase)
+{
+    public static DiscoveryLocations Detect()
     {
-        Warnings.Clear();
-        var found = new List<LibraryEntry>();
-        ScanSteam(found);
-        ScanEpic(found);
-        ScanBattleNet(found);
-        ScanAppsFolder(found);
-        return Deduplicate(found);
+        var programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+        var steamRoots = new[] { Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")?.GetValue("SteamPath")?.ToString(), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam") }
+            .Where(path => !string.IsNullOrWhiteSpace(path)).Select(path => path!).ToList();
+        var epicData = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Epic Games\EpicGamesLauncher")?.GetValue("AppDataPath")?.ToString();
+        var epicManifests = string.IsNullOrWhiteSpace(epicData)
+            ? Path.Combine(programData, "Epic", "EpicGamesLauncher", "Data", "Manifests")
+            : Path.Combine(epicData, "Manifests");
+        return new DiscoveryLocations(steamRoots, epicManifests, Path.Combine(programData, "Battle.net", "Agent", "product.db"));
     }
+}
+
+public sealed class LibraryDiscovery(DiscoveryLocations? locations = null)
+{
+    public const string Steam = "Steam";
+    public const string Epic = "Epic";
+    public const string BattleNet = "BattleNet";
+    public const string Windows = "Windows";
+
+    // Ordre de détection : les applications Windows sont filtrées d'après les jeux déjà trouvés.
+    public static IReadOnlyList<string> Sources { get; } = [Steam, Epic, BattleNet, Windows];
+
+    public static string? SourceOf(LibraryEntry entry) => entry.LaunchType switch
+    {
+        "steam" => Steam,
+        "epic" => Epic,
+        "battlenet" => BattleNet,
+        "app" => Windows,
+        _ => null
+    };
+
+    public IReadOnlyList<SourceScan> ScanAll()
+    {
+        var where = locations ?? DiscoveryLocations.Detect();
+        var scans = new List<SourceScan>();
+        foreach (var source in Sources) scans.Add(ScanSource(source, scans.SelectMany(scan => scan.Entries).ToList(), where));
+        return scans;
+    }
+
+    // known : entrées des autres sources, utilisées pour éviter les doublons dans les applications Windows.
+    public SourceScan ScanSource(string source, IReadOnlyCollection<LibraryEntry> known) => ScanSource(source, known, locations ?? DiscoveryLocations.Detect());
+
+    private static SourceScan ScanSource(string source, IReadOnlyCollection<LibraryEntry> known, DiscoveryLocations where)
+    {
+        if (!Sources.Contains(source)) throw new ArgumentOutOfRangeException(nameof(source), source, null);
+        var found = new List<LibraryEntry>();
+        var errors = new List<string>();
+        bool installed;
+        try
+        {
+            installed = source switch
+            {
+                Steam => ScanSteam(where.SteamRoots, found, errors),
+                Epic => ScanEpic(where.EpicManifests, found, errors),
+                BattleNet => ScanBattleNet(where.BattleNetDatabase, found, errors),
+                _ => ScanAppsFolder(known, found, errors)
+            };
+        }
+        // Une source défaillante ne doit jamais empêcher les autres d'être lues.
+        catch (Exception ex)
+        {
+            installed = true;
+            errors.Add(ex.ToString());
+        }
+        var entries = Deduplicate(found);
+        var state = errors.Count > 0 ? SourceState.Error : installed ? SourceState.Found : SourceState.NotInstalled;
+        return new SourceScan(new SourceStatus(source, state, entries.Count, errors.Count > 0 ? string.Join(Environment.NewLine, errors) : null), entries);
+    }
+
+    // Remplace les entrées de la source actualisée et conserve celles des autres sources.
+    public static IReadOnlyList<LibraryEntry> Merge(IEnumerable<LibraryEntry> current, SourceScan refreshed) =>
+        Deduplicate(current.Where(entry => SourceOf(entry) != refreshed.Status.Source).Concat(refreshed.Entries)
+            .OrderBy(entry => SourceOf(entry) is { } source ? Sources.ToList().IndexOf(source) : Sources.Count));
 
     public static IReadOnlyList<LibraryEntry> Deduplicate(IEnumerable<LibraryEntry> entries)
     {
@@ -58,48 +127,43 @@ public sealed class LibraryDiscovery
         catch { return null; }
     }
 
-    private void ScanAppsFolder(List<LibraryEntry> found)
+    private static bool ScanAppsFolder(IReadOnlyCollection<LibraryEntry> known, List<LibraryEntry> found, List<string> errors)
     {
-        try
+        var gameExecutables = known.Select(entry => entry.IconPath)
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Les raccourcis Battle.net ont des arguments : Windows leur donne un identifiant généré, seul le nom permet de les rapprocher.
+        var battleNetNames = known.Where(entry => entry.LaunchType == "battlenet").Select(entry => entry.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var type = Type.GetTypeFromProgID("Shell.Application") ?? throw new InvalidOperationException("Shell.Application is unavailable.");
+        dynamic shell = Activator.CreateInstance(type)!;
+        dynamic folder = shell.NameSpace("shell:AppsFolder") ?? throw new InvalidOperationException("shell:AppsFolder is unavailable.");
+        foreach (var item in folder.Items())
         {
-            var gameExecutables = found.Select(entry => entry.IconPath)
-                .Where(path => !string.IsNullOrWhiteSpace(path))
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-            // Les raccourcis Battle.net ont des arguments : Windows leur donne un identifiant généré, seul le nom permet de les rapprocher.
-            var battleNetNames = found.Where(entry => entry.LaunchType == "battlenet").Select(entry => entry.Name)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var type = Type.GetTypeFromProgID("Shell.Application");
-            if (type is null) return;
-            dynamic shell = Activator.CreateInstance(type)!;
-            dynamic folder = shell.NameSpace("shell:AppsFolder");
-            if (folder is null) return;
-            foreach (var item in folder.Items())
+            try
             {
-                try
+                string? id = item.ExtendedProperty("System.AppUserModel.ID") as string;
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                string? path = item.Path as string;
+                if (id.EndsWith(".chm", StringComparison.OrdinalIgnoreCase)) continue;
+                if (battleNetNames.Contains((string)item.Name)) continue;
+                var steamId = Regex.Match(id, @"^steam://rungameid/(?<id>\d+)$", RegexOptions.IgnoreCase);
+                if (steamId.Success && known.Any(entry => entry.LaunchType == "steam" && entry.Target == steamId.Groups["id"].Value)) continue;
+                if (id.StartsWith(EpicUri, StringComparison.OrdinalIgnoreCase))
                 {
-                    string? id = item.ExtendedProperty("System.AppUserModel.ID") as string;
-                    if (string.IsNullOrWhiteSpace(id)) continue;
-                    string? path = item.Path as string;
-                    if (id.EndsWith(".chm", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (battleNetNames.Contains((string)item.Name)) continue;
-                    var steamId = Regex.Match(id, @"^steam://rungameid/(?<id>\d+)$", RegexOptions.IgnoreCase);
-                    if (steamId.Success && found.Any(entry => entry.LaunchType == "steam" && entry.Target == steamId.Groups["id"].Value)) continue;
-                    if (id.StartsWith(EpicUri, StringComparison.OrdinalIgnoreCase))
-                    {
-                        var epicApp = Uri.UnescapeDataString(id[EpicUri.Length..].Split('?')[0]).Split(':')[^1];
-                        if (found.Any(entry => entry.Id.Equals("epic:" + epicApp, StringComparison.OrdinalIgnoreCase))) continue;
-                    }
-                    if (path is not null && path.StartsWith("{6D809377-6AF0-444B-8957-A3773F02200E}\\", StringComparison.OrdinalIgnoreCase))
-                        path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), path[39..]);
-                    if (path is not null && path.StartsWith("{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}\\", StringComparison.OrdinalIgnoreCase))
-                        path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), path[39..]);
-                    if (path is not null && Path.IsPathFullyQualified(path) && gameExecutables.Contains(path)) continue;
-                    found.Add(new LibraryEntry { Id = "app:" + id, Name = (string)item.Name, Source = "Windows", LaunchType = "app", Target = id });
+                    var epicApp = Uri.UnescapeDataString(id[EpicUri.Length..].Split('?')[0]).Split(':')[^1];
+                    if (known.Any(entry => entry.Id.Equals("epic:" + epicApp, StringComparison.OrdinalIgnoreCase))) continue;
                 }
-                catch (Exception ex) { Warnings.Add($"Application Windows ignorée : {ex.Message}"); }
+                if (path is not null && path.StartsWith("{6D809377-6AF0-444B-8957-A3773F02200E}\\", StringComparison.OrdinalIgnoreCase))
+                    path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), path[39..]);
+                if (path is not null && path.StartsWith("{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}\\", StringComparison.OrdinalIgnoreCase))
+                    path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), path[39..]);
+                if (path is not null && Path.IsPathFullyQualified(path) && gameExecutables.Contains(path)) continue;
+                found.Add(new LibraryEntry { Id = "app:" + id, Name = (string)item.Name, Source = "Windows", LaunchType = "app", Target = id });
             }
+            catch (Exception ex) { errors.Add($"Windows app skipped: {ex.Message}"); }
         }
-        catch (Exception ex) { Warnings.Add($"Applications Windows indisponibles : {ex.Message}"); }
+        return true;
     }
 
     public static IReadOnlyList<string> SteamLibraries(string steamRoot, string? libraryFile = null)
@@ -155,13 +219,9 @@ public sealed class LibraryDiscovery
         };
     }
 
-    private void ScanEpic(List<LibraryEntry> found)
+    private static bool ScanEpic(string folder, List<LibraryEntry> found, List<string> errors)
     {
-        var dataPath = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Epic Games\EpicGamesLauncher")?.GetValue("AppDataPath")?.ToString();
-        var folder = string.IsNullOrWhiteSpace(dataPath)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic", "EpicGamesLauncher", "Data", "Manifests")
-            : Path.Combine(dataPath, "Manifests");
-        if (!Directory.Exists(folder)) return;
+        if (!Directory.Exists(folder)) return false;
         try
         {
             foreach (var file in Directory.EnumerateFiles(folder, "*.item"))
@@ -171,10 +231,11 @@ public sealed class LibraryDiscovery
                     var entry = ParseEpicManifest(file);
                     if (entry is not null) found.Add(entry);
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { Warnings.Add($"Manifeste Epic Games ignoré : {file} ({ex.Message})"); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { errors.Add($"Epic Games manifest skipped: {file} ({ex.Message})"); }
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Warnings.Add($"Epic Games indisponible : {ex.Message}"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { errors.Add($"Epic Games unavailable: {ex.Message}"); }
+        return true;
     }
 
     public sealed record BattleNetProduct(string Uid, string ProductCode, string InstallPath, bool Playable);
@@ -225,10 +286,9 @@ public sealed class LibraryDiscovery
         };
     }
 
-    private void ScanBattleNet(List<LibraryEntry> found)
+    private static bool ScanBattleNet(string database, List<LibraryEntry> found, List<string> errors)
     {
-        var database = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Battle.net", "Agent", "product.db");
-        if (!File.Exists(database)) return;
+        if (!File.Exists(database)) return false;
         try
         {
             var registered = new Dictionary<string, (string? Name, string? Icon)>(StringComparer.OrdinalIgnoreCase);
@@ -248,7 +308,8 @@ public sealed class LibraryDiscovery
                 if (entry is not null) found.Add(entry);
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Security.SecurityException) { Warnings.Add($"Battle.net indisponible : {ex.Message}"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Security.SecurityException) { errors.Add($"Battle.net unavailable: {ex.Message}"); }
+        return true;
     }
 
     private static List<(int Number, ulong Value, byte[]? Bytes)> ProtoFields(byte[] data)
@@ -306,16 +367,20 @@ public sealed class LibraryDiscovery
         return File.Exists(legacy) ? legacy : null;
     }
 
-    private void ScanSteam(List<LibraryEntry> found)
+    private static bool ScanSteam(IReadOnlyList<string> roots, List<LibraryEntry> found, List<string> errors)
     {
-        var roots = new[] { Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")?.GetValue("SteamPath")?.ToString(), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam") };
-        foreach (var root in roots.Where(path => !string.IsNullOrWhiteSpace(path)).Select(path => Path.GetFullPath(path!)).Distinct(StringComparer.OrdinalIgnoreCase))
+        var installed = false;
+        foreach (var root in roots.Where(path => !string.IsNullOrWhiteSpace(path)).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase))
         {
+            if (!Directory.Exists(root)) continue;
+            installed = true;
             try
             {
                 foreach (var library in SteamLibraries(root))
                 {
-                    foreach (var file in Directory.EnumerateFiles(Path.Combine(library, "steamapps"), "appmanifest_*.acf"))
+                    var apps = Path.Combine(library, "steamapps");
+                    if (!Directory.Exists(apps)) continue;
+                    foreach (var file in Directory.EnumerateFiles(apps, "appmanifest_*.acf"))
                     {
                         try
                         {
@@ -324,11 +389,12 @@ public sealed class LibraryDiscovery
                             entry.ImagePath = FindSteamCover(root, entry.Target);
                             found.Add(entry);
                         }
-                        catch (Exception ex) { Warnings.Add($"Manifeste Steam ignoré : {file} ({ex.Message})"); }
+                        catch (Exception ex) { errors.Add($"Steam manifest skipped: {file} ({ex.Message})"); }
                     }
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Warnings.Add($"Steam indisponible : {ex.Message}"); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { errors.Add($"Steam unavailable: {ex.Message}"); }
         }
+        return installed;
     }
 }

@@ -80,8 +80,21 @@
     <sys:String x:Key="Status.Preparing">Préparation de la bibliothèque…</sys:String>
     <sys:String x:Key="Status.Scanning">Recherche de vos jeux et applications…</sys:String>
     <sys:String x:Key="Status.Updated">{0} · actualisé à {1:t}</sys:String>
-    <sys:String x:Key="Status.Partial">{0} · {1} source(s) partiellement illisible(s)</sys:String>
-    <sys:String x:Key="Status.ScanFailed">La bibliothèque n'a pas pu être actualisée.</sys:String>
+    <sys:String x:Key="Status.ScanningSource">Recherche dans {0}…</sys:String>
+    <sys:String x:Key="Status.SourceUpdated">Source actualisée : {0} · {1}</sys:String>
+    <sys:String x:Key="SourceName.Steam">Steam</sys:String>
+    <sys:String x:Key="SourceName.Epic">Epic Games</sys:String>
+    <sys:String x:Key="SourceName.BattleNet">Battle.net</sys:String>
+    <sys:String x:Key="SourceName.Windows">Applications Windows</sys:String>
+    <sys:String x:Key="SourceStatus.Label">{0} · {1}</sys:String>
+    <sys:String x:Key="SourceState.NotInstalled">introuvable</sys:String>
+    <sys:String x:Key="SourceState.Error">erreur · {0}</sys:String>
+    <sys:String x:Key="SourceState.FoundHint">Trouvée sur ce PC.</sys:String>
+    <sys:String x:Key="SourceState.NotInstalledHint">Launchr n'a pas trouvé cette source sur ce PC.</sys:String>
+    <sys:String x:Key="SourceState.ErrorHint">Certaines données n'ont pas pu être lues. Les détails ont été enregistrés dans {0}.</sys:String>
+    <sys:String x:Key="Action.RefreshSource">Rafraîchir cette source</sys:String>
+    <sys:String x:Key="Action.RefreshSourceNamed">Rafraîchir cette source : {0}</sys:String>
+    <sys:String x:Key="A11y.Sources">État des sources</sys:String>    <sys:String x:Key="Status.ScanFailed">La bibliothèque n'a pas pu être actualisée.</sys:String>
     <sys:String x:Key="Status.Saved">« {0} » enregistré.</sys:String>
     <sys:String x:Key="Status.CategoryShown">Catégorie réactivée.</sys:String>
     <sys:String x:Key="Status.CategoryHidden">Section « {0} » masquée. Vos favoris sont conservés.</sys:String>

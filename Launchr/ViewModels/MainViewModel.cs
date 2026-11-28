@@ -17,6 +17,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly LibraryDiscovery discovery = new();
     private readonly Dictionary<string, Choice> sourceChoices = [];
     private LibraryData data = new();
+    private List<LibraryEntry> detected = [];
+    private readonly Dictionary<string, SourceStatus> sourceStates = [];
     private List<LibraryEntry> entries = [];
     private SectionItem current;
     private string search = "";
@@ -41,6 +43,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<LibraryEntry> FavoriteGames { get; } = [];
     public ObservableCollection<LibraryEntry> FavoriteApps { get; } = [];
     public ObservableCollection<Choice> Sources { get; } = [];
+    public ObservableCollection<SourceStatusItem> SourceStatuses { get; } = [];
+    public bool HasSourceStatuses => SourceStatuses.Count > 0;
     public Choice[] SortOptions { get; } = [new("name"), new("recent")];
     public int[] Skeletons { get; } = Enumerable.Range(0, 8).ToArray();
     public SectionItem[] QuickSections { get; }
@@ -68,7 +72,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string? ErrorMessage { get => errorMessage; private set { errorMessage = value; Changed(); Changed(nameof(HasError)); } }
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
     public bool HasSearch => !string.IsNullOrEmpty(Search);
-    public bool IsBusy { get => isBusy; private set { isBusy = value; Changed(); Changed(nameof(IsInitialLoading)); Changed(nameof(IsEmpty)); RefreshCommand.Notify(); } }
+    public bool IsBusy { get => isBusy; private set { isBusy = value; Changed(); Changed(nameof(IsInitialLoading)); Changed(nameof(IsEmpty)); RefreshCommand.Notify(); RefreshSourceCommand.Notify(); } }
     public bool IsInitialLoading => IsBusy && !hasLoaded;
     public bool IsGrid { get => isGrid; set { if (isGrid == value) return; isGrid = value; Changed(); data.View = value ? "Grille" : "Liste"; Persist(); } }
     public bool IsCompact { get => isCompact; set { if (isCompact == value) return; isCompact = value; Changed(); } }
@@ -92,6 +96,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public RelayCommand NavigateCommand { get; }
     public RelayCommand RefreshCommand { get; }
+    public RelayCommand RefreshSourceCommand { get; }
     public RelayCommand PlayCommand { get; }
     public RelayCommand FavoriteCommand { get; }
     public RelayCommand AddCommand { get; }
@@ -116,6 +121,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         NavigateCommand = new(parameter => { if (parameter is SectionItem item) Navigate(item.Id); else if (parameter is string id) Navigate(id); });
         RefreshCommand = new(_ => _ = ScanAsync(), _ => !IsBusy);
+        RefreshSourceCommand = new(parameter => { if (parameter is string id) _ = RefreshSourceAsync(id); }, _ => !IsBusy);
         PlayCommand = new(Play);
         FavoriteCommand = new(ToggleFavorite);
         AddCommand = new(_ => EditRequested?.Invoke(null));
@@ -154,15 +160,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Status = Loc.Get("Status.Scanning");
         try
         {
-            var (found, warnings) = await Task.Run(() => { var result = discovery.Scan(); return (result, discovery.Warnings.ToList()); });
-            entries = found.Concat(data.Manual).ToList();
-            foreach (var entry in entries)
-                if (data.Preferences.TryGetValue(entry.Id, out var preference)) preference.ApplyTo(entry);
+            var scans = await Task.Run(discovery.ScanAll);
+            detected = LibraryDiscovery.Deduplicate(scans.SelectMany(scan => scan.Entries)).ToList();
+            foreach (var scan in scans) RecordStatus(scan.Status);
+            UpdateSourceStatuses();
+            RebuildEntries();
             UpdateSources();
             hasLoaded = true;
             RefreshView();
-            var summary = Loc.Count(Enabled.Count());
-            Status = warnings.Count == 0 ? Loc.Format("Status.Updated", summary, DateTime.Now) : Loc.Format("Status.Partial", summary, warnings.Count);
+            Status = Loc.Format("Status.Updated", Loc.Count(Enabled.Count()), DateTime.Now);
         }
         catch (Exception ex)
         {
@@ -171,6 +177,53 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Status = Loc.Get("Status.ScanFailed");
         }
         finally { IsBusy = false; RefreshView(); }
+    }
+
+    public async Task RefreshSourceAsync(string source)
+    {
+        if (IsBusy || !LibraryDiscovery.Sources.Contains(source)) return;
+        IsBusy = true;
+        var name = Loc.Get("SourceName." + source);
+        Status = Loc.Format("Status.ScanningSource", name);
+        try
+        {
+            var others = detected.Where(entry => LibraryDiscovery.SourceOf(entry) != source).ToList();
+            var scan = await Task.Run(() => discovery.ScanSource(source, others));
+            detected = LibraryDiscovery.Merge(detected, scan).ToList();
+            RecordStatus(scan.Status);
+            UpdateSourceStatuses();
+            RebuildEntries();
+            UpdateSources();
+            RefreshView();
+            Status = Loc.Format("Status.SourceUpdated", name, Loc.Count(scan.Status.Count));
+        }
+        catch (Exception ex)
+        {
+            ShowFailure(Loc.Get("Error.Refresh"), ex);
+            Status = Loc.Get("Status.ScanFailed");
+        }
+        finally { IsBusy = false; RefreshView(); }
+    }
+
+    private void RecordStatus(SourceStatus status)
+    {
+        sourceStates[status.Source] = status;
+        if (status.Detail is not null) ErrorLog.Write("Source " + status.Source, status.Detail, store.DirectoryPath);
+    }
+
+    private void UpdateSourceStatuses()
+    {
+        SourceStatuses.Clear();
+        foreach (var id in LibraryDiscovery.Sources)
+            if (sourceStates.TryGetValue(id, out var state)) SourceStatuses.Add(new SourceStatusItem(state, ErrorLog.FilePath(store.DirectoryPath)));
+        Changed(nameof(HasSourceStatuses));
+    }
+
+    private void RebuildEntries()
+    {
+        entries = detected.Concat(data.Manual).ToList();
+        foreach (var entry in entries)
+            if (data.Preferences.TryGetValue(entry.Id, out var preference)) preference.ApplyTo(entry);
     }
 
     public void SaveEntry(LibraryEntry entry, string name, string? image)
@@ -267,6 +320,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Localize();
         ApplyCategories();
         UpdateSources();
+        UpdateSourceStatuses();
         // Recrée les cartes pour que les convertisseurs (dates, sources) reprennent la nouvelle langue.
         foreach (var list in new[] { Visible, Favorites, Recent, FavoriteGames, FavoriteApps }) list.Clear();
         RefreshView();
