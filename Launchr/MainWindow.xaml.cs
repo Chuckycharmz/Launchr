@@ -81,7 +81,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            model.ShowError(Loc.Get("Error.Record"), ex.Message);
+            model.ShowFailure(Loc.Get("Error.Record"), ex);
         }
     }
 }

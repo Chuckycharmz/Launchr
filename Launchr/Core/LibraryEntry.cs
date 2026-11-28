@@ -78,4 +78,6 @@ public sealed class LibraryData
     public string View { get; set; } = "Grille";
     public bool ShowGames { get; set; } = true;
     public bool ShowApps { get; set; } = true;
+    // null : aucun choix enregistré, la langue de Windows s'applique.
+    public string? Language { get; set; }
 }

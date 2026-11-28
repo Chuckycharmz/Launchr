@@ -70,8 +70,10 @@
     <sys:String x:Key="Error.Launch">Impossible de lancer « {0} »</sys:String>
     <sys:String x:Key="Error.Save">Sauvegarde impossible</sys:String>
     <sys:String x:Key="Error.Record">Enregistrement impossible</sys:String>
+    <sys:String x:Key="Error.SeeLog">Un problème inattendu est survenu. Les détails techniques ont été enregistrés dans {0}.</sys:String>
 
     <sys:String x:Key="Shortcuts.Hint">Ctrl+F rechercher · Ctrl+N ajouter · F5 actualiser</sys:String>
+    <sys:String x:Key="Search.ShortcutKey">Ctrl F</sys:String>
     <sys:String x:Key="Count.One">{0} élément</sys:String>
     <sys:String x:Key="Count.Many">{0} éléments</sys:String>
 
@@ -113,7 +115,9 @@
     <sys:String x:Key="Time.DateFormat">d MMM yyyy</sys:String>
 
     <sys:String x:Key="Settings.Language">Langue</sys:String>
-    <sys:String x:Key="Settings.LanguageHint">Launchr démarre toujours en anglais. Ce choix s'applique jusqu'à la fermeture de l'application.</sys:String>
+    <sys:String x:Key="Settings.LanguageHint">La première fois, Launchr suit la langue de Windows. Votre choix est mémorisé sur ce PC.</sys:String>
+    <sys:String x:Key="Language.English">English</sys:String>
+    <sys:String x:Key="Language.French">Français</sys:String>
     <sys:String x:Key="Settings.Categories">Catégories affichées</sys:String>
     <sys:String x:Key="Settings.CategoriesHint">Désactivez ce dont vous n'avez pas besoin : la section disparaît de la barre latérale et ses éléments sont masqués partout, y compris dans les favoris et les récents. Rien n'est supprimé : réactivez-la pour tout retrouver.</sys:String>
     <sys:String x:Key="Settings.GamesHint">Jeux Steam, Epic Games et Battle.net, et vos ajouts classés comme jeux.</sys:String>

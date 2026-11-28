@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Launchr.Core;
@@ -21,7 +22,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string search = "";
     private string source = AllSources;
     private Choice sort;
-    private string status = Loc.Get("Status.Preparing");
+    private string status = "";
     private string? errorTitle;
     private string? errorMessage;
     private bool isBusy;
@@ -110,7 +111,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
         LibrarySections = [new(Sections.All, "LayoutGrid"), new(Sections.Games, "Gamepad2"), new(Sections.Apps, "AppWindow")];
         SettingsSection = new(SettingsId, "Settings", hasCount: false);
         sort = SortOptions[0];
-        Localize();
         current = QuickSections[0];
         current.IsSelected = true;
 
@@ -126,6 +126,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         DismissErrorCommand = new(_ => ClearError());
         OpenDataFolderCommand = new(_ => OpenDataFolder());
 
+        // Langue de Windows d'abord, pour qu'une erreur de lecture des réglages soit déjà dans la bonne langue.
+        Loc.Apply(LanguageChoice.Resolve(null, CultureInfo.CurrentUICulture));
+        Exception? loadError = null;
         try
         {
             data = store.Load();
@@ -133,7 +136,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (!data.ShowGames && !data.ShowApps) data.ShowGames = data.ShowApps = true;
             foreach (var entry in data.Manual) entry.Source = LibraryEntry.ManualSource;
         }
-        catch (Exception ex) { ShowError(Loc.Get("Error.Preferences"), ex.Message); }
+        catch (Exception ex) { loadError = ex; }
+        Loc.Apply(LanguageChoice.Resolve(data.Language, CultureInfo.CurrentUICulture));
+        Localize();
+        status = Loc.Get("Status.Preparing");
+        if (loadError is not null) ShowFailure(Loc.Get("Error.Preferences"), loadError);
         ApplyCategories();
         UpdateSources();
         RefreshView();
@@ -160,7 +167,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         catch (Exception ex)
         {
             hasLoaded = true;
-            ShowError(Loc.Get("Error.Refresh"), ex.Message);
+            ShowFailure(Loc.Get("Error.Refresh"), ex);
             Status = Loc.Get("Status.ScanFailed");
         }
         finally { IsBusy = false; RefreshView(); }
@@ -188,6 +195,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         ErrorTitle = title;
         ErrorMessage = message;
+    }
+
+    // Le détail technique va dans le journal ; seul un message localisé est affiché.
+    public void ShowFailure(string title, Exception error)
+    {
+        ErrorLog.Write(title, error, store.DirectoryPath);
+        ShowError(title, CoreText.IsUserFacing(error) ? error.Message : Loc.Format("Error.SeeLog", ErrorLog.FilePath(store.DirectoryPath)));
     }
 
     private void ClearError()
@@ -247,7 +261,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void SetLanguage(bool french)
     {
         if (french == Loc.IsFrench) return;
-        Loc.SetFrench(french);
+        Loc.Apply(french ? LanguageChoice.French : LanguageChoice.English);
+        data.Language = Loc.Current;
+        Persist();
         Localize();
         ApplyCategories();
         UpdateSources();
@@ -299,7 +315,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             explorer.ArgumentList.Add(store.DirectoryPath);
             Process.Start(explorer);
         }
-        catch (Exception ex) { ShowError(Loc.Get("Error.Folder"), ex.Message); }
+        catch (Exception ex) { ShowFailure(Loc.Get("Error.Folder"), ex); }
     }
 
     private async Task RefreshAfterTypingAsync()
@@ -321,7 +337,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             ClearError();
             Status = Loc.Format("Status.Launching", entry.DisplayName);
         }
-        catch (Exception ex) { ShowError(Loc.Format("Error.Launch", entry.DisplayName), ex.Message); }
+        catch (Exception ex) { ShowFailure(Loc.Format("Error.Launch", entry.DisplayName), ex); }
     }
 
     private void ToggleFavorite(object? parameter)
@@ -353,7 +369,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void Persist()
     {
         try { store.Save(data); }
-        catch (Exception ex) { ShowError(Loc.Get("Error.Save"), ex.Message); }
+        catch (Exception ex) { ShowFailure(Loc.Get("Error.Save"), ex); }
     }
 
     private void RefreshView()

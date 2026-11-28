@@ -422,7 +422,7 @@
                                      AutomationProperties.Name="{Binding SearchPlaceholder}"/>
                         </Grid>
                         <Border Grid.Column="2" Style="{StaticResource Kbd}" VerticalAlignment="Center" Margin="0,0,5,0" Visibility="{Binding HasSearch, Converter={StaticResource HiddenIf}}">
-                            <TextBlock Text="Ctrl F"/>
+                            <TextBlock Text="{DynamicResource Search.ShortcutKey}"/>
                         </Border>
                         <Button Grid.Column="2" Style="{StaticResource Button.Icon}" Width="28" Height="28" views:Ui.Icon="{StaticResource Icon.X}" views:Ui.IconSize="14"
                                 Visibility="{Binding HasSearch, Converter={StaticResource VisibleIf}}" Command="{Binding ClearSearchCommand}"
@@ -478,8 +478,8 @@
                                 </StackPanel>
                                 <Border Grid.Column="2" Style="{StaticResource Segmented}" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="Language" Content="English" Padding="14,8" IsChecked="{Binding IsFrench, Converter={StaticResource Not}}"/>
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="Language" Content="Français" Padding="14,8" IsChecked="{Binding IsFrench}"/>
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="Language" Content="{DynamicResource Language.English}" Padding="14,8" IsChecked="{Binding IsFrench, Converter={StaticResource Not}}"/>
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="Language" Content="{DynamicResource Language.French}" Padding="14,8" IsChecked="{Binding IsFrench}"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>

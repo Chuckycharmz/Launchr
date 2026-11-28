@@ -19,7 +19,7 @@ public sealed class LibraryStore(string? directory = null)
             var backup = Path.Combine(DirectoryPath, $"library.illisible-{DateTime.Now:yyyyMMdd-HHmmss}.json");
             try { File.Copy(DataPath, backup, true); }
             catch (Exception copyError) when (copyError is IOException or UnauthorizedAccessException) { backup = DataPath; }
-            throw new InvalidDataException(CoreText.Pick($"Your preferences couldn't be read. A copy was kept in {backup}.", $"Vos préférences n'ont pas pu être lues. Une copie a été conservée dans {backup}."), ex);
+            throw CoreText.UserFacing(new InvalidDataException(CoreText.Pick($"Your preferences couldn't be read. A copy was kept in {backup}.", $"Vos préférences n'ont pas pu être lues. Une copie a été conservée dans {backup}."), ex));
         }
     }
 

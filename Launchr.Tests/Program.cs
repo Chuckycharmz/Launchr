@@ -95,6 +95,31 @@ try
     catch (InvalidDataException) { Check(Directory.EnumerateFiles(corrupted.DirectoryPath, "library.illisible-*.json").Any(), "préférences illisibles sauvegardées avant remplacement"); }
 
     Check(new LibraryData().ShowGames && new LibraryData().ShowApps && new LibraryStore(Path.Combine(root, "vide")).Load().ShowApps, "jeux et applications affichés par défaut");
+
+    Check(LanguageChoice.Resolve(null, new System.Globalization.CultureInfo("fr-CA")) == "fr"
+        && LanguageChoice.Resolve(null, new System.Globalization.CultureInfo("de-DE")) == "en"
+        && LanguageChoice.Resolve("inconnue", new System.Globalization.CultureInfo("fr-FR")) == "fr"
+        && LanguageChoice.Resolve("en", new System.Globalization.CultureInfo("fr-FR")) == "en", "LanguageDefaultsToWindowsCulture");
+
+    var languageStore = new LibraryStore(Path.Combine(root, "langue"));
+    languageStore.Save(new LibraryData { Language = "fr", View = "Liste" });
+    var languageData = languageStore.Load();
+    Check(languageData.Language == "fr" && languageData.View == "Liste" && LanguageChoice.Resolve(languageData.Language, new System.Globalization.CultureInfo("en-US")) == "fr", "LanguageChoiceRoundTripsThroughSettings");
+
+    var legacy = new LibraryStore(Path.Combine(root, "ancien"));
+    Directory.CreateDirectory(legacy.DirectoryPath);
+    File.WriteAllText(Path.Combine(legacy.DirectoryPath, "library.json"), """{ "Manual": [], "Preferences": { "steam:42": { "IsFavorite": true } }, "View": "Liste", "ShowGames": false, "ShowApps": true, "FutureField": 3 }""");
+    var legacyData = legacy.Load();
+    Check(legacyData.Language is null && legacyData.View == "Liste" && !legacyData.ShowGames && legacyData.Preferences["steam:42"].IsFavorite
+        && LanguageChoice.Resolve(legacyData.Language, new System.Globalization.CultureInfo("fr-FR")) == "fr", "LegacySettingsWithoutLanguageLoad");
+
+    var resources = AppContext.BaseDirectory;
+    while (!Directory.Exists(Path.Combine(resources, "Launchr", "Resources"))) resources = Path.GetDirectoryName(resources) ?? throw new Exception("Dossier Resources introuvable");
+    HashSet<string> Keys(string language) => System.Xml.Linq.XDocument.Load(Path.Combine(resources, "Launchr", "Resources", $"Strings.{language}.xaml")).Descendants()
+        .Select(element => (string?)element.Attribute(System.Xml.Linq.XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml"))).OfType<string>().ToHashSet();
+    var english = Keys("en");
+    var french = Keys("fr");
+    Check(english.Count > 0 && english.SetEquals(french), "DictionariesHaveSameKeys" + (english.SetEquals(french) ? "" : " : " + string.Join(", ", english.Except(french).Concat(french.Except(english)))));
     Console.WriteLine($"{passed} tests réussis.");
 }
 finally { Directory.Delete(root, true); }
