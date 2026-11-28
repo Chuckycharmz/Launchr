@@ -124,3 +124,9 @@ Launchr doesn't change the registry or your games: there is nothing else to clea
 - Code: `Launchr/` (WPF, MVVM; WPF-free core in `Launchr/Core`), tests: `Launchr.Tests/`.
 - UI strings: `Launchr/Resources/Strings.fr.xaml` and `Strings.en.xaml`, which must have exactly the same keys (checked by the tests).
 - Logo: `Launchr/Assets/Launchr.png`; after replacing it, run `.\tools\make-icon.ps1` to regenerate the EXE icon.
+
+## Licence / License
+
+Code sous licence MIT — voir [LICENSE](LICENSE). Les composants tiers gardent leur propre licence (voir les avis intégrés à l'EXE).
+
+MIT-licensed — see [LICENSE](LICENSE). Third-party components keep their own licenses (see the notices embedded in the EXE).
