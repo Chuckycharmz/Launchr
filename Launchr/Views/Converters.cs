@@ -35,10 +35,17 @@ public sealed class EntryMetaConverter : IMultiValueConverter
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
         var source = Loc.Source(values.Length > 0 ? values[0] as string ?? "" : "");
-        return values.Length > 1 && values[1] is DateTime launched ? source + " · " + RelativeTimeConverter.Format(launched, DateTime.Now) : source;
+        var meta = values.Length > 1 && values[1] is DateTime launched ? source + " · " + RelativeTimeConverter.Format(launched, DateTime.Now) : source;
+        return parameter as string == "upper" ? meta.ToUpper(Loc.Culture) : meta;
     }
 
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+public sealed class UpperCaseConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => (value?.ToString() ?? "").ToUpper(Loc.Culture);
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
 public sealed class SourceLabelConverter : IValueConverter

@@ -18,8 +18,8 @@ public static class WindowTheme
             var enabled = 1;
             DwmSetWindowAttribute(handle, UseImmersiveDarkMode, ref enabled, sizeof(int));
             // COLORREF est au format 0x00BBGGRR ; ces attributs sont ignorés avant Windows 11.
-            var caption = 0x0014120D;
-            var border = 0x00302D22;
+            var caption = 0x000B0B0B;
+            var border = 0x00272B2A;
             DwmSetWindowAttribute(handle, CaptionColor, ref caption, sizeof(int));
             DwmSetWindowAttribute(handle, BorderColor, ref border, sizeof(int));
         };

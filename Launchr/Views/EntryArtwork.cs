@@ -9,14 +9,15 @@ namespace Launchr.Views;
 
 public sealed class EntryArtwork : Control
 {
-    private static readonly (Color From, Color To)[] Palettes =
+    // Teintes sombres et plates : aucune illustration générée ne doit concurrencer l'accent ni ressembler à un dégradé décoratif.
+    private static readonly Color[] Palettes =
     [
-        (Color.FromRgb(0x13, 0x3A, 0x44), Color.FromRgb(0x2F, 0x55, 0x1E)),
-        (Color.FromRgb(0x15, 0x3D, 0x52), Color.FromRgb(0x1F, 0x6A, 0x7E)),
-        (Color.FromRgb(0x24, 0x40, 0x16), Color.FromRgb(0x55, 0x78, 0x1F)),
-        (Color.FromRgb(0x1B, 0x2E, 0x33), Color.FromRgb(0x3A, 0x55, 0x5A)),
-        (Color.FromRgb(0x10, 0x44, 0x4A), Color.FromRgb(0x2B, 0x6E, 0x5E)),
-        (Color.FromRgb(0x3D, 0x2F, 0x14), Color.FromRgb(0x6B, 0x4F, 0x1C))
+        Color.FromRgb(0x1F, 0x20, 0x1D),
+        Color.FromRgb(0x23, 0x26, 0x1E),
+        Color.FromRgb(0x1D, 0x22, 0x21),
+        Color.FromRgb(0x26, 0x23, 0x1D),
+        Color.FromRgb(0x22, 0x20, 0x25),
+        Color.FromRgb(0x1C, 0x21, 0x25)
     ];
 
     public static readonly DependencyProperty EntryProperty = DependencyProperty.Register(nameof(Entry), typeof(LibraryEntry), typeof(EntryArtwork), new PropertyMetadata(null, (d, e) => ((EntryArtwork)d).OnEntryChanged(e.OldValue as LibraryEntry, e.NewValue as LibraryEntry)));
@@ -103,8 +104,7 @@ public sealed class EntryArtwork : Control
         // Empreinte FNV-1a : stable d'une exécution à l'autre, contrairement à string.GetHashCode.
         var hash = 2166136261u;
         foreach (var character in name) hash = (hash ^ character) * 16777619u;
-        var (from, to) = Palettes[hash % (uint)Palettes.Length];
-        var brush = new LinearGradientBrush(from, to, new Point(0, 0), new Point(1, 1));
+        var brush = new SolidColorBrush(Palettes[hash % (uint)Palettes.Length]);
         brush.Freeze();
         return brush;
     }

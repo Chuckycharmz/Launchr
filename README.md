@@ -17,12 +17,12 @@ Launchr rassemble au même endroit vos jeux Steam, Epic Games et Battle.net, vos
 
 ### Utiliser
 
-- Au démarrage, Launchr ouvre vos **Favoris** (séparés en Jeux et Applications) et actualise la bibliothèque. **Actualiser** (F5) relance la recherche dans toutes les sources.
+- Au démarrage, Launchr ouvre vos **Favoris** (séparés en Jeux et Applications) et actualise la bibliothèque. Les onglets sous la barre de recherche (Favoris, Récents, Tous, Jeux, Applications) changent de vue. **Actualiser** (F5, bouton ↻ en haut) relance la recherche dans toutes les sources.
 - La barre du bas indique l'état de chaque source : Steam, Epic Games, Battle.net et Applications Windows sont **trouvées** (avec le nombre d'éléments), **introuvables** ou en **erreur**. Le bouton ↻ à côté d'une source la rafraîchit seule, sans toucher aux autres.
-- **Rechercher** : Ctrl+F. Filtrez par source et triez avec les listes déroulantes.
-- L'étoile d'une carte l'ajoute aux favoris ; le crayon permet de la renommer ou de changer son image (clic droit : mêmes actions).
+- **Rechercher** : Ctrl+F. Filtrez par source avec les boutons à droite des onglets, triez avec la liste déroulante et passez de la grille à la liste.
+- Au survol (ou au clavier), une jaquette affiche **Jouer** ; son étoile l'ajoute aux favoris et le crayon permet de la renommer ou de changer son image (clic droit : mêmes actions).
 - **Ajouter** (Ctrl+N) : choisissez un raccourci `.lnk` ou un programme `.exe`. Pour un `.exe`, vous pouvez indiquer des **arguments de lancement** et un **dossier de travail** (facultatifs) ; un raccourci `.lnk` garde ses propres réglages. Un ajout manuel peut être retiré sans désinstaller le programme.
-- **Paramètres** (Ctrl+,) : langue, catégories visibles (Jeux / Applications) et dossier de données. Au premier lancement, Launchr suit la langue de Windows (français si Windows est en français, sinon anglais) ; votre choix est ensuite **mémorisé**.
+- **Paramètres** (Ctrl+, ou l'engrenage en haut à droite) : langue, catégories visibles (Jeux / Applications) et dossier de données. Au premier lancement, Launchr suit la langue de Windows (français si Windows est en français, sinon anglais) ; votre choix est ensuite **mémorisé**.
 - En cas de problème, Launchr affiche un message clair ; les détails techniques sont enregistrés dans le journal `launchr.log`.
 
 ### Vos données
@@ -77,12 +77,12 @@ Launchr gathers your Steam, Epic Games and Battle.net games, your Windows apps a
 
 ### Use
 
-- At startup, Launchr opens your **Favorites** (split into Games and Apps) and refreshes the library. **Refresh** (F5) scans every source again.
+- At startup, Launchr opens your **Favorites** (split into Games and Apps) and refreshes the library. The tabs under the search bar (Favorites, Recent, All, Games, Apps) switch views. **Refresh** (F5, the ↻ button at the top) scans every source again.
 - The bottom bar shows the state of each source: Steam, Epic Games, Battle.net and Windows apps are **found** (with their item count), **not found** or in **error**. The ↻ button next to a source refreshes that source only, leaving the others untouched.
-- **Search**: Ctrl+F. Filter by source and sort with the drop-downs.
-- A card's star adds it to favorites; the pencil lets you rename it or change its image (right-click: same actions).
+- **Search**: Ctrl+F. Filter by source with the buttons to the right of the tabs, sort with the drop-down and switch between grid and list.
+- On hover (or keyboard focus), a cover shows **Play**; its star adds it to favorites and the pencil lets you rename it or change its image (right-click: same actions).
 - **Add** (Ctrl+N): pick a `.lnk` shortcut or an `.exe` program. For an `.exe`, you can set optional **launch arguments** and a **working folder**; a `.lnk` shortcut keeps its own settings. A manual addition can be removed without uninstalling the program.
-- **Settings** (Ctrl+,): language, visible categories (Games / Apps) and data folder. On first launch, Launchr follows the Windows language (French if Windows is in French, English otherwise); your choice is then **remembered**.
+- **Settings** (Ctrl+, or the gear at the top right): language, visible categories (Games / Apps) and data folder. On first launch, Launchr follows the Windows language (French if Windows is in French, English otherwise); your choice is then **remembered**.
 - When something goes wrong, Launchr shows a clear message; technical details are written to the `launchr.log` log file.
 
 ### Your data

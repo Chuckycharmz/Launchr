@@ -25,4 +25,15 @@ public static class LibraryQuery
         };
         return recentFirst || section == Sections.Recent ? entries.OrderByDescending(e => e.LastLaunched).ThenBy(e => e.DisplayName) : entries.OrderBy(e => e.DisplayName);
     }
+
+    // Nom de ce que la recherche peut trouver : l'onglet Jeux ou Applications prime, sinon les catégories affichées.
+    public static string SearchNoun(string section, bool showGames, bool showApps) => section switch
+    {
+        Sections.Games => "Game",
+        Sections.Apps => "App",
+        _ => (showGames, showApps) switch { (true, false) => "Game", (false, true) => "App", _ => "Both" }
+    };
+
+    // Nombre d'éléments que la recherche peut atteindre dans la vue courante (onglet + source), avant toute saisie.
+    public static int Searchable(IEnumerable<LibraryEntry> entries, string? source, string section) => Filter(entries, "", source, section, false).Count();
 }

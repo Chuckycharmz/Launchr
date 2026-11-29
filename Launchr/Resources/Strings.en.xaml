@@ -1,8 +1,4 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=System.Runtime">
-    <sys:String x:Key="Brand.Tagline">Launch anything in one click</sys:String>
-    <sys:String x:Key="Nav.Quick">QUICK ACCESS</sys:String>
-    <sys:String x:Key="Nav.Library">LIBRARY</sys:String>
-
     <sys:String x:Key="Section.favorites">Favorites</sys:String>
     <sys:String x:Key="Section.favorites.Hint">Your pinned games and apps, ready to launch.</sys:String>
     <sys:String x:Key="Section.favorites.HintGames">Your pinned games, ready to launch.</sys:String>
@@ -22,7 +18,6 @@
     <sys:String x:Key="Category.Apps">Apps</sys:String>
     <sys:String x:Key="Kind.Game">Game</sys:String>
     <sys:String x:Key="Kind.App">App</sys:String>
-    <sys:String x:Key="Kind.AppShort">App</sys:String>
 
     <sys:String x:Key="Action.Play">Play</sys:String>
     <sys:String x:Key="Action.Open">Open</sys:String>
@@ -38,6 +33,9 @@
     <sys:String x:Key="Search.Game">Search games…</sys:String>
     <sys:String x:Key="Search.App">Search apps…</sys:String>
     <sys:String x:Key="Search.Both">Search games and apps…</sys:String>
+    <sys:String x:Key="Search.GameCount">Search {0} games…</sys:String>
+    <sys:String x:Key="Search.AppCount">Search {0} apps…</sys:String>
+    <sys:String x:Key="Search.BothCount">Search {0} games and apps…</sys:String>
     <sys:String x:Key="Search.Clear">Clear search (Esc)</sys:String>
     <sys:String x:Key="Filter.Source">Filter by source</sys:String>
     <sys:String x:Key="Filter.Sort">Sort</sys:String>
@@ -72,8 +70,7 @@
     <sys:String x:Key="Error.Record">Couldn't save changes</sys:String>
     <sys:String x:Key="Error.SeeLog">Something unexpected happened. Technical details were saved in {0}.</sys:String>
 
-    <sys:String x:Key="Shortcuts.Hint">Ctrl+F search · Ctrl+N add · F5 refresh</sys:String>
-    <sys:String x:Key="Search.ShortcutKey">Ctrl F</sys:String>
+    <sys:String x:Key="Search.ShortcutKey">Ctrl+F</sys:String>
     <sys:String x:Key="Count.One">{0} item</sys:String>
     <sys:String x:Key="Count.Many">{0} items</sys:String>
 
@@ -132,7 +129,7 @@
     <sys:String x:Key="Language.English">English</sys:String>
     <sys:String x:Key="Language.French">Français</sys:String>
     <sys:String x:Key="Settings.Categories">Visible categories</sys:String>
-    <sys:String x:Key="Settings.CategoriesHint">Turn off what you don't need: the section disappears from the sidebar and its items are hidden everywhere, including favorites and recents. Nothing is deleted: turn it back on to get everything back.</sys:String>
+    <sys:String x:Key="Settings.CategoriesHint">Turn off a category you don't need: its tab disappears and its items are hidden everywhere, including favorites and recents. Nothing is deleted: turn it back on to get everything back.</sys:String>
     <sys:String x:Key="Settings.GamesHint">Steam, Epic Games and Battle.net titles, plus your additions marked as games.</sys:String>
     <sys:String x:Key="Settings.AppsHint">Windows and Microsoft Store apps, tools, launchers and your additions.</sys:String>
     <sys:String x:Key="Settings.ShowGames">Show the Games section</sys:String>
@@ -141,6 +138,7 @@
     <sys:String x:Key="Settings.DataHint">Your favorites, additions, images and settings are saved on this PC, in:</sys:String>
     <sys:String x:Key="Settings.OpenFolder">Open folder</sys:String>
     <sys:String x:Key="Settings.Version">Version {0}</sys:String>
+    <sys:String x:Key="Settings.Tooltip">Settings (Ctrl+,)</sys:String>
 
     <sys:String x:Key="Dialog.Subtitle">Pick a shortcut or program on this PC.</sys:String>
     <sys:String x:Key="Dialog.Target">Program or shortcut</sys:String>

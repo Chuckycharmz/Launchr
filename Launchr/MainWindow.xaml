@@ -13,11 +13,14 @@
                 <DataTrigger Binding="{Binding IsGame}" Value="True"><Setter Property="Content" Value="{DynamicResource Action.Play}"/></DataTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="Button.RoundPlayEntry" TargetType="Button" BasedOn="{StaticResource Button.RoundPlay}">
-            <Setter Property="ToolTip" Value="{DynamicResource Action.Open}"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsGame}" Value="True"><Setter Property="ToolTip" Value="{DynamicResource Action.Play}"/></DataTrigger>
-            </Style.Triggers>
+        <!-- En liste, « Jouer » reste neutre et ne passe au lime qu'au survol ou au focus de la ligne. -->
+        <Style x:Key="Button.PlayRow" TargetType="Button" BasedOn="{StaticResource Button.PlayEntry}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Border.Strong}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+            <Setter Property="MinWidth" Value="92"/>
+            <Setter Property="Padding" Value="12,6"/>
         </Style>
         <DataTemplate x:Key="ChoiceLabel"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/></DataTemplate>
 
@@ -52,182 +55,144 @@
                       Command="{Binding PlacementTarget.Tag.EditCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
         </ContextMenu>
 
-        <ItemsPanelTemplate x:Key="CardsPanel"><views:AdaptiveGrid MinItemWidth="176" ColumnGap="18" RowGap="20"/></ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="CardsPanel"><views:AdaptiveGrid MinItemWidth="148" ColumnGap="20" RowGap="26"/></ItemsPanelTemplate>
         <ItemsPanelTemplate x:Key="RowsPanel"><StackPanel/></ItemsPanelTemplate>
 
+        <!-- Jaquette au format affiche 2:3, sans cadre de carte. -->
         <DataTemplate x:Key="Card">
-            <Border x:Name="Card" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1" CornerRadius="14"
-                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}" ContextMenu="{StaticResource EntryMenu}">
-                <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
-                <Border.InputBindings>
+            <Grid x:Name="Card" Background="Transparent"
+                  Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}" ContextMenu="{StaticResource EntryMenu}">
+                <Grid.InputBindings>
                     <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
-                </Border.InputBindings>
-                <StackPanel>
-                    <views:AspectBox Ratio="1.3333">
-                        <Grid>
-                            <views:EntryArtwork Entry="{Binding}" CornerRadius="13,13,0,0" IconScale="48"/>
-                            <Border x:Name="Shade" CornerRadius="13,13,0,0" Background="{StaticResource Cover.Shade}" Opacity="0" IsHitTestVisible="False"/>
-                            <Button x:Name="RoundPlay" Style="{StaticResource Button.RoundPlayEntry}" Opacity="0" Focusable="False" RenderTransformOrigin="0.5,0.5"
-                                    Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
-                                    AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Launch}">
-                                <Button.RenderTransform><ScaleTransform ScaleX="0.8" ScaleY="0.8"/></Button.RenderTransform>
-                            </Button>
-                            <Border Style="{StaticResource Chip.Glass}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" IsHitTestVisible="False">
-                                <StackPanel Orientation="Horizontal">
-                                    <views:LucideIcon x:Name="KindIcon" Icon="{StaticResource Icon.AppWindow}" Width="12" Height="12" Foreground="#F3F6F2" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="KindText" Text="{DynamicResource Kind.AppShort}" Margin="6,0,0,0" FontSize="11" FontWeight="SemiBold" Foreground="#F3F6F2" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Border>
-                            <Button x:Name="Favorite" Style="{StaticResource Button.Chip}" views:Ui.Icon="{StaticResource Icon.Star}" Opacity="0"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
-                                    Command="{Binding DataContext.FavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
-                                    ToolTip="{DynamicResource Favorite.Toggle}" AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Favorite}"/>
-                        </Grid>
-                    </views:AspectBox>
-                    <StackPanel Margin="14,12,14,14">
-                        <TextBlock Text="{Binding DisplayName}" Style="{StaticResource Text.Title}" ToolTip="{Binding DisplayName}"/>
-                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,3,0,0">
-                            <TextBlock.Text>
-                                <MultiBinding Converter="{StaticResource EntryMeta}">
-                                    <Binding Path="Source"/>
-                                    <Binding Path="LastLaunched"/>
-                                </MultiBinding>
-                            </TextBlock.Text>
-                        </TextBlock>
-                        <Grid Margin="0,12,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <Button Style="{StaticResource Button.PlayEntry}"
-                                    Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
-                                    AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Launch}"/>
-                            <Button Grid.Column="1" Style="{StaticResource Button.Icon}" views:Ui.Icon="{StaticResource Icon.Pencil}" views:Ui.IconSize="15" Margin="6,0,0,0"
-                                    Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
-                                    ToolTip="{DynamicResource Action.Edit}" AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Edit}"/>
-                        </Grid>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
+                </Grid.InputBindings>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <views:AspectBox Ratio="1.5">
+                    <Grid>
+                        <views:EntryArtwork Entry="{Binding}" CornerRadius="8" IconScale="46"/>
+                        <Border x:Name="Outline" CornerRadius="8" BorderBrush="{StaticResource Accent}" BorderThickness="2" Opacity="0" IsHitTestVisible="False"/>
+                        <Button x:Name="Play" Style="{StaticResource Button.PlayEntry}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Margin="8" Opacity="0"
+                                Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Launch}"/>
+                        <Button x:Name="Edit" Style="{StaticResource Button.Chip}" views:Ui.Icon="{StaticResource Icon.Pencil}" views:Ui.IconSize="13" Opacity="0"
+                                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
+                                Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                ToolTip="{DynamicResource Action.Edit}" AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Edit}"/>
+                        <Button x:Name="Favorite" Style="{StaticResource Button.Chip}" views:Ui.Icon="{StaticResource Icon.Star}" Opacity="0"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                                Command="{Binding DataContext.FavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                ToolTip="{DynamicResource Favorite.Toggle}" AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Favorite}"/>
+                    </Grid>
+                </views:AspectBox>
+                <TextBlock Grid.Row="1" Text="{Binding DisplayName}" Style="{StaticResource Text.Title}" Margin="1,10,0,0" ToolTip="{Binding DisplayName}"/>
+                <TextBlock Grid.Row="2" Style="{StaticResource Text.Mono}" FontSize="10.5" Margin="1,4,0,0">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource EntryMeta}" ConverterParameter="upper">
+                            <Binding Path="Source"/>
+                            <Binding Path="LastLaunched"/>
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+            </Grid>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsGame}" Value="True">
-                    <Setter TargetName="KindIcon" Property="Icon" Value="{StaticResource Icon.Gamepad2}"/>
-                    <Setter TargetName="KindText" Property="Text" Value="{DynamicResource Kind.Game}"/>
-                </DataTrigger>
-                <Trigger SourceName="Card" Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource Accent.Line}"/>
-                    <Setter TargetName="Favorite" Property="Opacity" Value="1"/>
-                </Trigger>
-                <Trigger SourceName="Card" Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource Border.Hover}"/>
-                    <Setter TargetName="Favorite" Property="Opacity" Value="1"/>
-                    <Trigger.EnterActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-4" Duration="0:0:0.18"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-                                <DoubleAnimation Storyboard.TargetName="Shade" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
-                                <DoubleAnimation Storyboard.TargetName="RoundPlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
-                                <DoubleAnimation Storyboard.TargetName="RoundPlay" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-                                <DoubleAnimation Storyboard.TargetName="RoundPlay" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </Trigger.EnterActions>
-                    <Trigger.ExitActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-                                <DoubleAnimation Storyboard.TargetName="Shade" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
-                                <DoubleAnimation Storyboard.TargetName="RoundPlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
-                                <DoubleAnimation Storyboard.TargetName="RoundPlay" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.8" Duration="0:0:0.15"/>
-                                <DoubleAnimation Storyboard.TargetName="RoundPlay" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.8" Duration="0:0:0.15"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </Trigger.ExitActions>
-                </Trigger>
                 <DataTrigger Binding="{Binding IsFavorite}" Value="True">
                     <Setter TargetName="Favorite" Property="Opacity" Value="1"/>
-                    <Setter TargetName="Favorite" Property="Foreground" Value="{StaticResource Gold}"/>
+                    <Setter TargetName="Favorite" Property="Foreground" Value="{StaticResource Accent}"/>
                     <Setter TargetName="Favorite" Property="views:Ui.IconFilled" Value="True"/>
                 </DataTrigger>
+                <Trigger SourceName="Card" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Outline" Property="Opacity" Value="1"/>
+                    <Setter TargetName="Play" Property="Opacity" Value="1"/>
+                    <Setter TargetName="Edit" Property="Opacity" Value="1"/>
+                    <Setter TargetName="Favorite" Property="Opacity" Value="1"/>
+                </Trigger>
+                <Trigger SourceName="Card" Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter TargetName="Outline" Property="Opacity" Value="1"/>
+                    <Setter TargetName="Play" Property="Opacity" Value="1"/>
+                    <Setter TargetName="Edit" Property="Opacity" Value="1"/>
+                    <Setter TargetName="Favorite" Property="Opacity" Value="1"/>
+                </Trigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 
         <DataTemplate x:Key="Row">
-            <Border x:Name="Row" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1" CornerRadius="12" Padding="10" Margin="0,0,0,8"
-                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}" ContextMenu="{StaticResource EntryMenu}">
-                <Border.InputBindings>
-                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
-                </Border.InputBindings>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <views:EntryArtwork Entry="{Binding}" Width="52" Height="52" CornerRadius="10" IconScale="70"/>
-                    <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding DisplayName}" Style="{StaticResource Text.Title}" ToolTip="{Binding DisplayName}"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                            <views:LucideIcon x:Name="KindIcon" Icon="{StaticResource Icon.AppWindow}" Width="13" Height="13" Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="KindText" Text="{DynamicResource Kind.App}" Style="{StaticResource Text.Caption}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+            <Grid>
+                <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="10,8"
+                        Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}" ContextMenu="{StaticResource EntryMenu}">
+                    <Border.InputBindings>
+                        <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                    </Border.InputBindings>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <views:EntryArtwork Entry="{Binding}" Width="32" Height="48" CornerRadius="4" IconScale="80"/>
+                        <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DisplayName}" Style="{StaticResource Text.Title}" ToolTip="{Binding DisplayName}"/>
+                            <TextBlock x:Name="KindText" Style="{StaticResource Text.Overline}" Tag="{DynamicResource Kind.App}" FontSize="10.5" Margin="0,4,0,0"/>
                         </StackPanel>
-                    </StackPanel>
-                    <Border x:Name="SourceChip" Grid.Column="2" Style="{StaticResource Chip.Soft}" VerticalAlignment="Center" Margin="0,0,18,0">
-                        <TextBlock Text="{Binding Source, Converter={StaticResource SourceLabel}}" FontSize="12"/>
-                    </Border>
-                    <StackPanel x:Name="When" Grid.Column="3" Orientation="Horizontal" Width="170" VerticalAlignment="Center">
-                        <views:LucideIcon Icon="{StaticResource Icon.Clock}" Width="13" Height="13" Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding LastLaunched, Converter={StaticResource RelativeTime}}" Style="{StaticResource Text.Caption}" Margin="7,0,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource Button.PlayEntry}" MinWidth="104" Padding="14,9"
-                                Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
-                                AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Launch}"/>
-                        <Button x:Name="Favorite" Style="{StaticResource Button.Icon}" views:Ui.Icon="{StaticResource Icon.Star}" Margin="6,0,0,0"
-                                Command="{Binding DataContext.FavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
-                                ToolTip="{DynamicResource Favorite.Toggle}" AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Favorite}"/>
-                        <Button Style="{StaticResource Button.Icon}" views:Ui.Icon="{StaticResource Icon.Pencil}" views:Ui.IconSize="15"
-                                Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
-                                ToolTip="{DynamicResource Action.Edit}" AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Edit}"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
+                        <TextBlock x:Name="SourceText" Grid.Column="2" Style="{StaticResource Text.Mono}" Width="150" Margin="0,0,16,0" VerticalAlignment="Center"
+                                   Text="{Binding Source, Converter={StaticResource SourceLabel}}"/>
+                        <TextBlock x:Name="When" Grid.Column="3" Style="{StaticResource Text.Caption}" Width="160" VerticalAlignment="Center"
+                                   Text="{Binding LastLaunched, Converter={StaticResource RelativeTime}}"/>
+                        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="Play" Style="{StaticResource Button.PlayRow}"
+                                    Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Launch}"/>
+                            <Button x:Name="Favorite" Style="{StaticResource Button.Icon}" views:Ui.Icon="{StaticResource Icon.Star}" views:Ui.IconSize="15" Margin="8,0,0,0"
+                                    Command="{Binding DataContext.FavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                    ToolTip="{DynamicResource Favorite.Toggle}" AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Favorite}"/>
+                            <Button Style="{StaticResource Button.Icon}" views:Ui.Icon="{StaticResource Icon.Pencil}" views:Ui.IconSize="14" Margin="2,0,0,0"
+                                    Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                    ToolTip="{DynamicResource Action.Edit}" AutomationProperties.Name="{Binding DisplayName, Converter={StaticResource LocFormat}, ConverterParameter=A11y.Edit}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Height="1" Margin="10,0" VerticalAlignment="Bottom" Background="{StaticResource Border.Subtle}" IsHitTestVisible="False"/>
+            </Grid>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsGame}" Value="True">
-                    <Setter TargetName="KindIcon" Property="Icon" Value="{StaticResource Icon.Gamepad2}"/>
-                    <Setter TargetName="KindText" Property="Text" Value="{DynamicResource Kind.Game}"/>
+                    <Setter TargetName="KindText" Property="Tag" Value="{DynamicResource Kind.Game}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsFavorite}" Value="True">
-                    <Setter TargetName="Favorite" Property="Foreground" Value="{StaticResource Gold}"/>
+                    <Setter TargetName="Favorite" Property="Foreground" Value="{StaticResource Accent}"/>
                     <Setter TargetName="Favorite" Property="views:Ui.IconFilled" Value="True"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                    <Setter TargetName="SourceChip" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="SourceText" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="When" Property="Visibility" Value="Collapsed"/>
                 </DataTrigger>
                 <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Row" Property="Background" Value="{StaticResource Surface.Raised}"/>
-                    <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Border.Strong}"/>
+                    <Setter TargetName="Row" Property="Background" Value="{StaticResource Surface}"/>
+                    <Setter TargetName="Play" Property="Background" Value="{StaticResource Accent}"/>
+                    <Setter TargetName="Play" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                    <Setter TargetName="Play" Property="Foreground" Value="{StaticResource OnAccent}"/>
+                    <Setter TargetName="Play" Property="views:Ui.HoverBackground" Value="{StaticResource Accent.Hover}"/>
                 </Trigger>
                 <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Accent.Line}"/>
+                    <Setter TargetName="Row" Property="Background" Value="{StaticResource Surface}"/>
+                    <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Border.Hover}"/>
+                    <Setter TargetName="Play" Property="Background" Value="{StaticResource Accent}"/>
+                    <Setter TargetName="Play" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                    <Setter TargetName="Play" Property="Foreground" Value="{StaticResource OnAccent}"/>
+                    <Setter TargetName="Play" Property="views:Ui.HoverBackground" Value="{StaticResource Accent.Hover}"/>
                 </Trigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 
         <DataTemplate x:Key="Skeleton">
-            <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1" CornerRadius="14">
-                <StackPanel>
-                    <views:AspectBox Ratio="1.3333"><Border CornerRadius="13,13,0,0" Background="{StaticResource Surface.Raised}"/></views:AspectBox>
-                    <StackPanel Margin="14,14,14,16">
-                        <Border Height="12" Width="112" HorizontalAlignment="Left" CornerRadius="6" Background="{StaticResource Surface.Raised}"/>
-                        <Border Height="10" Width="72" HorizontalAlignment="Left" CornerRadius="5" Margin="0,10,0,0" Background="{StaticResource Surface.Raised}"/>
-                        <Border Height="36" CornerRadius="10" Margin="0,16,0,0" Background="{StaticResource Surface.Raised}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
+            <StackPanel>
+                <views:AspectBox Ratio="1.5"><Border CornerRadius="8" Background="{StaticResource Surface}"/></views:AspectBox>
+                <Border Height="11" Width="110" HorizontalAlignment="Left" CornerRadius="3" Margin="0,11,0,0" Background="{StaticResource Surface}"/>
+                <Border Height="9" Width="64" HorizontalAlignment="Left" CornerRadius="3" Margin="0,7,0,0" Background="{StaticResource Surface}"/>
+            </StackPanel>
         </DataTemplate>
 
         <Style x:Key="LibraryItems" TargetType="ItemsControl">
@@ -244,210 +209,119 @@
         <Style x:Key="SectionHeader" TargetType="Grid">
             <Setter Property="Margin" Value="0,0,0,14"/>
         </Style>
-        <Style x:Key="SidebarLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}">
-            <Setter Property="Margin" Value="12,0,0,8"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-            </Style.Triggers>
+        <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}">
+            <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
-        <DataTemplate x:Key="NavItem">
-            <Button Style="{StaticResource Button.Nav}" Margin="0,2" Visibility="{Binding IsVisible, Converter={StaticResource VisibleIf}}"
+        <ItemsPanelTemplate x:Key="TabsPanel"><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+        <DataTemplate x:Key="TabItem">
+            <Button Style="{StaticResource Button.Tab}" Visibility="{Binding IsVisible, Converter={StaticResource VisibleIf}}"
                     Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                     AutomationProperties.Name="{Binding Title}"/>
         </DataTemplate>
     </Window.Resources>
 
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition>
-                <ColumnDefinition.Style>
-                    <Style TargetType="ColumnDefinition">
-                        <Setter Property="Width" Value="252"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsCompact}" Value="True"><Setter Property="Width" Value="84"/></DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </ColumnDefinition.Style>
-            </ColumnDefinition>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-        <!-- Halo d'ambiance derrière le contenu -->
-        <Grid Grid.Column="1" IsHitTestVisible="False" ClipToBounds="True">
-            <Ellipse Width="760" Height="540" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-320,-260,0">
-                <Ellipse.Fill>
-                    <RadialGradientBrush><GradientStop Color="#2459CBE8" Offset="0"/><GradientStop Color="#0059CBE8" Offset="1"/></RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
-            <Ellipse Width="680" Height="460" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-280,-280,0,0">
-                <Ellipse.Fill>
-                    <RadialGradientBrush><GradientStop Color="#1AC5F36A" Offset="0"/><GradientStop Color="#00C5F36A" Offset="1"/></RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
-        </Grid>
+        <!-- Barre du haut : logo, recherche, actions -->
+        <Grid Margin="28,18,28,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,28,2" AutomationProperties.Name="{DynamicResource A11y.Logo}">
+                <TextBlock Text="Launch" FontFamily="{StaticResource Font.Display}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
+                <TextBlock Text="r" FontFamily="{StaticResource Font.Display}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+            </StackPanel>
 
-        <!-- Barre latérale -->
-        <Border Grid.Column="0" Background="{StaticResource Bg.Sidebar}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,0,1,0">
-            <DockPanel Margin="16,22,16,18">
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,30">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsCompact}" Value="True">
-                                    <Setter Property="Margin" Value="0,0,0,30"/>
-                                    <Setter Property="HorizontalAlignment" Value="Center"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <Image Source="Assets/Launchr.png" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="{DynamicResource A11y.Logo}"/>
-                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsCompact, Converter={StaticResource HiddenIf}}">
-                        <TextBlock Text="Launchr" FontFamily="{StaticResource Font.Display}" FontSize="21" FontWeight="SemiBold"/>
-                        <TextBlock Text="{DynamicResource Brand.Tagline}" Style="{StaticResource Text.Caption}" FontSize="11" Margin="0,1,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <StackPanel DockPanel.Dock="Bottom">
-                    <Border Height="1" Background="{StaticResource Border.Subtle}" Margin="8,0,8,12"/>
-                    <ContentControl Content="{Binding SettingsSection}" ContentTemplate="{StaticResource NavItem}" Focusable="False" Margin="0,0,0,14"/>
-                    <Button Command="{Binding AddCommand}" ToolTip="{Binding AddTooltip}" AutomationProperties.Name="{Binding AddTooltip}">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource Button.Primary}">
-                                <Setter Property="Content" Value="{Binding AddLabel}"/>
-                                <Setter Property="views:Ui.Icon" Value="{StaticResource Icon.Plus}"/>
-                                <Setter Property="views:Ui.IconSize" Value="17"/>
-                                <Setter Property="Height" Value="44"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCompact}" Value="True">
-                                        <Setter Property="Content" Value="{x:Null}"/>
-                                        <Setter Property="Padding" Value="0"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                </StackPanel>
-
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                    <StackPanel>
-                        <TextBlock Text="{DynamicResource Nav.Quick}" Style="{StaticResource SidebarLabel}"/>
-                        <ItemsControl ItemsSource="{Binding QuickSections}" ItemTemplate="{StaticResource NavItem}" Focusable="False"/>
-                        <Border Height="1" Background="{StaticResource Border.Subtle}" Margin="8,16"/>
-                        <TextBlock Text="{DynamicResource Nav.Library}" Style="{StaticResource SidebarLabel}"/>
-                        <ItemsControl ItemsSource="{Binding LibrarySections}" ItemTemplate="{StaticResource NavItem}" Focusable="False"/>
-                    </StackPanel>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
-
-        <!-- Contenu -->
-        <Grid Grid.Column="1" Margin="36,28,36,0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <Grid Margin="0,0,0,22">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Border Width="54" Height="54" CornerRadius="16" Background="{StaticResource Accent.GradientSoft}" BorderBrush="{StaticResource Accent.Line}" BorderThickness="1" VerticalAlignment="Center">
-                    <views:LucideIcon Icon="{Binding CurrentSection.Icon, Converter={StaticResource IconKey}}" Width="24" Height="24" Foreground="{StaticResource Accent}"/>
-                </Border>
-                <StackPanel Grid.Column="1" Margin="18,0,18,0" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding CurrentSection.Title}" Style="{StaticResource Text.Display}"/>
-                        <Border Style="{StaticResource Chip.Soft}" VerticalAlignment="Center" Margin="14,5,0,0" Visibility="{Binding IsSettings, Converter={StaticResource HiddenIf}}">
-                            <TextBlock Text="{Binding CountLabel}" FontSize="12" FontWeight="SemiBold"/>
-                        </Border>
-                    </StackPanel>
-                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Caption}" FontSize="13" Margin="0,3,0,0"/>
-                </StackPanel>
-                <Button Grid.Column="2" Command="{Binding RefreshCommand}" VerticalAlignment="Center" views:Ui.IconSpin="{Binding IsBusy}"
-                        ToolTip="{DynamicResource Action.RefreshTooltip}" AutomationProperties.Name="{DynamicResource Action.RefreshTooltip}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
-                            <Setter Property="Content" Value="{DynamicResource Action.Refresh}"/>
-                            <Setter Property="views:Ui.Icon" Value="{StaticResource Icon.RefreshCw}"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Content" Value="{DynamicResource Action.Scanning}"/></DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-            </Grid>
-
-            <Border Grid.Row="1" Margin="0,0,0,18" Padding="16,14" CornerRadius="14" Background="{StaticResource Danger.Soft}" BorderBrush="{StaticResource Danger.Line}" BorderThickness="1"
-                    Visibility="{Binding HasError, Converter={StaticResource VisibleIf}}" AutomationProperties.LiveSetting="Assertive">
-                <Grid>
+            <Border x:Name="SearchShell" Grid.Column="1" Style="{StaticResource SearchShell}" IsEnabled="{Binding IsSettings, Converter={StaticResource Not}}"
+                    MouseLeftButtonDown="SearchShell_MouseLeftButtonDown">
+                <Grid Margin="16,0,8,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <views:LucideIcon Icon="{StaticResource Icon.CircleAlert}" Width="20" Height="20" Foreground="{StaticResource Danger}" VerticalAlignment="Top" Margin="0,1,0,0"/>
-                    <StackPanel Grid.Column="1" Margin="14,0,12,0">
-                        <TextBlock Text="{Binding ErrorTitle}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource Text.Caption}" FontSize="13" TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0"/>
-                    </StackPanel>
-                    <Button Grid.Column="2" Style="{StaticResource Button.Icon}" Width="30" Height="30" views:Ui.Icon="{StaticResource Icon.X}" views:Ui.IconSize="15" VerticalAlignment="Top"
-                            Command="{Binding DismissErrorCommand}" ToolTip="{DynamicResource Error.Dismiss}" AutomationProperties.Name="{DynamicResource Error.Dismiss}"/>
+                    <views:LucideIcon Icon="{StaticResource Icon.Search}" Width="16" Height="16" Foreground="{StaticResource Text.Secondary}" VerticalAlignment="Center"/>
+                    <Grid Grid.Column="1" Margin="11,0,8,0">
+                        <TextBlock Text="{Binding SearchPlaceholder}" Foreground="{StaticResource Text.Muted}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
+                                   Visibility="{Binding HasSearch, Converter={StaticResource HiddenIf}}"/>
+                        <TextBox x:Name="SearchBox" Style="{StaticResource TextBox.Bare}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" KeyDown="SearchBox_KeyDown"
+                                 AutomationProperties.Name="{Binding SearchPlaceholder}"/>
+                    </Grid>
+                    <Border Grid.Column="2" Style="{StaticResource Kbd}" VerticalAlignment="Center" Margin="0,0,6,0" Visibility="{Binding HasSearch, Converter={StaticResource HiddenIf}}">
+                        <TextBlock Text="{DynamicResource Search.ShortcutKey}"/>
+                    </Border>
+                    <Button Grid.Column="2" Style="{StaticResource Button.Icon}" Width="28" Height="28" views:Ui.Icon="{StaticResource Icon.X}" views:Ui.IconSize="14" views:Ui.CornerRadius="14"
+                            Visibility="{Binding HasSearch, Converter={StaticResource VisibleIf}}" Command="{Binding ClearSearchCommand}"
+                            ToolTip="{DynamicResource Search.Clear}" AutomationProperties.Name="{DynamicResource Search.Clear}"/>
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="2" Margin="0,0,0,24" Visibility="{Binding IsSettings, Converter={StaticResource HiddenIf}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="170"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Border x:Name="SearchShell" Style="{StaticResource SearchShell}" MouseLeftButtonDown="SearchShell_MouseLeftButtonDown">
-                    <Grid Margin="14,0,7,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <views:LucideIcon Icon="{StaticResource Icon.Search}" Width="17" Height="17" Foreground="{StaticResource Text.Secondary}" VerticalAlignment="Center"/>
-                        <Grid Grid.Column="1" Margin="11,0,8,0">
-                            <TextBlock Text="{Binding SearchPlaceholder}" Foreground="{StaticResource Text.Muted}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
-                                       Visibility="{Binding HasSearch, Converter={StaticResource HiddenIf}}"/>
-                            <TextBox x:Name="SearchBox" Style="{StaticResource TextBox.Bare}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" KeyDown="SearchBox_KeyDown"
-                                     AutomationProperties.Name="{Binding SearchPlaceholder}"/>
-                        </Grid>
-                        <Border Grid.Column="2" Style="{StaticResource Kbd}" VerticalAlignment="Center" Margin="0,0,5,0" Visibility="{Binding HasSearch, Converter={StaticResource HiddenIf}}">
-                            <TextBlock Text="{DynamicResource Search.ShortcutKey}"/>
-                        </Border>
-                        <Button Grid.Column="2" Style="{StaticResource Button.Icon}" Width="28" Height="28" views:Ui.Icon="{StaticResource Icon.X}" views:Ui.IconSize="14"
-                                Visibility="{Binding HasSearch, Converter={StaticResource VisibleIf}}" Command="{Binding ClearSearchCommand}"
-                                ToolTip="{DynamicResource Search.Clear}" AutomationProperties.Name="{DynamicResource Search.Clear}"/>
-                    </Grid>
-                </Border>
-                <ComboBox Grid.Column="1" Margin="12,0,0,0" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" ItemTemplate="{StaticResource ChoiceLabel}" views:Ui.Icon="{StaticResource Icon.Funnel}"
-                          ToolTip="{DynamicResource Filter.Source}" AutomationProperties.Name="{DynamicResource Filter.Source}">
-                    <ComboBox.Style>
-                        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                            <Setter Property="Width" Value="196"/>
-                            <Style.Triggers><DataTrigger Binding="{Binding IsCompact}" Value="True"><Setter Property="Width" Value="152"/></DataTrigger></Style.Triggers>
-                        </Style>
-                    </ComboBox.Style>
-                </ComboBox>
-                <ComboBox Grid.Column="2" Margin="12,0,0,0" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" ItemTemplate="{StaticResource ChoiceLabel}" views:Ui.Icon="{StaticResource Icon.ArrowUpDown}"
-                          ToolTip="{DynamicResource Filter.Sort}" AutomationProperties.Name="{DynamicResource Filter.Sort}">
-                    <ComboBox.Style>
-                        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                            <Setter Property="Width" Value="204"/>
-                            <Style.Triggers><DataTrigger Binding="{Binding IsCompact}" Value="True"><Setter Property="Width" Value="168"/></DataTrigger></Style.Triggers>
-                        </Style>
-                    </ComboBox.Style>
-                </ComboBox>
-                <Border Grid.Column="3" Style="{StaticResource Segmented}" Margin="12,0,0,0" Height="42">
+            <Button Grid.Column="2" Style="{StaticResource Button.Square}" Margin="12,0,0,0" views:Ui.Icon="{StaticResource Icon.RefreshCw}" views:Ui.IconSpin="{Binding IsBusy}"
+                    Command="{Binding RefreshCommand}" ToolTip="{DynamicResource Action.RefreshTooltip}" AutomationProperties.Name="{DynamicResource Action.RefreshTooltip}"/>
+            <Button Grid.Column="3" Style="{StaticResource Button.Primary}" Margin="10,0,0,0" Height="40" Content="{DynamicResource Dialog.Add}"
+                    views:Ui.Icon="{StaticResource Icon.Plus}" views:Ui.IconSize="15"
+                    Command="{Binding AddCommand}" ToolTip="{Binding AddTooltip}" AutomationProperties.Name="{Binding AddTooltip}"/>
+            <Button Grid.Column="4" Margin="10,0,0,0" views:Ui.Icon="{StaticResource Icon.Settings}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{Binding SettingsSection}"
+                    ToolTip="{DynamicResource Settings.Tooltip}" AutomationProperties.Name="{DynamicResource Settings.Tooltip}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource Button.Square}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSettings}" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </Grid>
+
+        <!-- Ligne de filtres : onglets soulignés à gauche ; sources, tri et affichage à droite -->
+        <Grid Grid.Row="1" Margin="28,14,28,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.ColumnSpan="2" Height="1" VerticalAlignment="Bottom" Background="{StaticResource Border.Subtle}"/>
+            <StackPanel Orientation="Horizontal" Margin="-10,0,0,0" VerticalAlignment="Bottom">
+                <ItemsControl ItemsSource="{Binding QuickSections}" ItemTemplate="{StaticResource TabItem}" ItemsPanel="{StaticResource TabsPanel}" Focusable="False"/>
+                <ItemsControl ItemsSource="{Binding LibrarySections}" ItemTemplate="{StaticResource TabItem}" ItemsPanel="{StaticResource TabsPanel}" Focusable="False"/>
+            </StackPanel>
+            <DockPanel Visibility="{Binding IsSettings, Converter={StaticResource HiddenIf}}">
+                <DockPanel.Style>
+                    <Style TargetType="DockPanel">
+                        <Setter Property="Grid.Column" Value="1"/>
+                        <Setter Property="Margin" Value="24,0,0,8"/>
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsCompact}" Value="True">
+                                <Setter Property="Grid.Column" Value="0"/>
+                                <Setter Property="Grid.Row" Value="1"/>
+                                <Setter Property="Grid.ColumnSpan" Value="2"/>
+                                <Setter Property="Margin" Value="0,12,0,0"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DockPanel.Style>
+                <Border DockPanel.Dock="Right" Style="{StaticResource Segmented}" Margin="10,0,0,0" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <RadioButton Style="{StaticResource Segment}" GroupName="View" views:Ui.Icon="{StaticResource Icon.LayoutGrid}" IsChecked="{Binding IsGrid}"
                                      ToolTip="{DynamicResource View.Grid}" AutomationProperties.Name="{DynamicResource View.Grid}"/>
@@ -455,262 +329,247 @@
                                      ToolTip="{DynamicResource View.List}" AutomationProperties.Name="{DynamicResource View.List}"/>
                     </StackPanel>
                 </Border>
+                <ComboBox DockPanel.Dock="Right" Margin="10,0,0,0" Width="180" VerticalAlignment="Center" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" ItemTemplate="{StaticResource ChoiceLabel}"
+                          views:Ui.Icon="{StaticResource Icon.ArrowUpDown}" ToolTip="{DynamicResource Filter.Sort}" AutomationProperties.Name="{DynamicResource Filter.Sort}"/>
+                <ListBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" ItemTemplate="{StaticResource ChoiceLabel}" VerticalAlignment="Center"
+                         AutomationProperties.Name="{DynamicResource Filter.Source}" ToolTip="{DynamicResource Filter.Source}">
+                    <ListBox.Style>
+                        <Style TargetType="ListBox" BasedOn="{StaticResource SourceFilters}">
+                            <Setter Property="HorizontalAlignment" Value="Right"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCompact}" Value="True"><Setter Property="HorizontalAlignment" Value="Left"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.Style>
+                </ListBox>
+            </DockPanel>
+        </Grid>
+
+        <!-- Résumé de la vue (bibliothèque) ou titre des paramètres -->
+        <Grid Grid.Row="2" Margin="28,14,28,0">
+            <Grid Visibility="{Binding IsSettings, Converter={StaticResource HiddenIf}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding CountLabel, Converter={StaticResource Upper}}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                <TextBlock Grid.Column="1" Style="{StaticResource Text.Caption}" Text="{Binding Subtitle}" VerticalAlignment="Center"/>
             </Grid>
+            <StackPanel Visibility="{Binding IsSettings, Converter={StaticResource VisibleIf}}" Margin="0,6,0,0">
+                <TextBlock Text="{Binding CurrentSection.Title}" Style="{StaticResource Text.Display}"/>
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Caption}" FontSize="13" TextWrapping="Wrap" TextTrimming="None" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Grid>
 
-            <ScrollViewer x:Name="ContentScroll" Grid.Row="3" Margin="0,0,-22,0" Padding="0,4,22,28" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" PanningMode="VerticalOnly">
-                <StackPanel x:Name="PageHost">
-                    <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+        <Border Grid.Row="3" Margin="28,14,28,0" Padding="14,12" CornerRadius="8" Background="{StaticResource Surface}" BorderBrush="{StaticResource Danger.Line}" BorderThickness="1"
+                Visibility="{Binding HasError, Converter={StaticResource VisibleIf}}" AutomationProperties.LiveSetting="Assertive">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <views:LucideIcon Icon="{StaticResource Icon.CircleAlert}" Width="18" Height="18" Foreground="{StaticResource Danger}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+                <StackPanel Grid.Column="1" Margin="12,0,12,0">
+                    <TextBlock Text="{Binding ErrorTitle}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Danger}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource Text.Caption}" FontSize="13" TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="2" Style="{StaticResource Button.Icon}" Width="30" Height="30" views:Ui.Icon="{StaticResource Icon.X}" views:Ui.IconSize="15" VerticalAlignment="Top"
+                        Command="{Binding DismissErrorCommand}" ToolTip="{DynamicResource Error.Dismiss}" AutomationProperties.Name="{DynamicResource Error.Dismiss}"/>
+            </Grid>
+        </Border>
 
-                    <StackPanel MaxWidth="860" HorizontalAlignment="Left" Visibility="{Binding IsSettings, Converter={StaticResource VisibleIf}}">
-                        <Border Style="{StaticResource SettingsCard}">
+        <ScrollViewer x:Name="ContentScroll" Grid.Row="4" Margin="25,16,8,0" Padding="3,4,20,24" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" PanningMode="VerticalOnly">
+            <StackPanel x:Name="PageHost">
+                <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+
+                <StackPanel MaxWidth="760" HorizontalAlignment="Left" Visibility="{Binding IsSettings, Converter={StaticResource VisibleIf}}">
+                    <Border Style="{StaticResource SettingsCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource Settings.Language}" Style="{StaticResource Text.Heading}"/>
+                                <TextBlock Text="{DynamicResource Settings.LanguageHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource Segmented}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="Language" Content="{DynamicResource Language.English}" Padding="14,7" IsChecked="{Binding IsFrench, Converter={StaticResource Not}}"/>
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="Language" Content="{DynamicResource Language.French}" Padding="14,7" IsChecked="{Binding IsFrench}"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Settings.Categories}" Style="{StaticResource Text.Heading}"/>
+                            <TextBlock Text="{DynamicResource Settings.CategoriesHint}" Style="{StaticResource Text.Caption}" FontSize="13" LineHeight="20" TextWrapping="Wrap" TextTrimming="None" Margin="0,6,0,18"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource Accent.GradientSoft}" BorderBrush="{StaticResource Accent.Line}" BorderThickness="1">
-                                    <views:LucideIcon Icon="{StaticResource Icon.Languages}" Width="20" Height="20" Foreground="{StaticResource Ice}"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{DynamicResource Settings.Language}" Style="{StaticResource Text.Heading}"/>
-                                    <TextBlock Text="{DynamicResource Settings.LanguageHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0"/>
+                                <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource Category.Games}" FontSize="14" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{DynamicResource Settings.GamesHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0"/>
                                 </StackPanel>
-                                <Border Grid.Column="2" Style="{StaticResource Segmented}" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal">
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="Language" Content="{DynamicResource Language.English}" Padding="14,8" IsChecked="{Binding IsFrench, Converter={StaticResource Not}}"/>
-                                        <RadioButton Style="{StaticResource Segment}" GroupName="Language" Content="{DynamicResource Language.French}" Padding="14,8" IsChecked="{Binding IsFrench}"/>
-                                    </StackPanel>
-                                </Border>
+                                <CheckBox Grid.Column="1" Style="{StaticResource Toggle}" IsChecked="{Binding ShowGames}" IsEnabled="{Binding CanToggleGames}" AutomationProperties.Name="{DynamicResource Settings.ShowGames}"/>
                             </Grid>
-                        </Border>
-
-                        <Border Style="{StaticResource SettingsCard}">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource Settings.Categories}" Style="{StaticResource Text.Heading}"/>
-                                <TextBlock Text="{DynamicResource Settings.CategoriesHint}" Style="{StaticResource Text.Caption}" FontSize="13" LineHeight="20" TextWrapping="Wrap" TextTrimming="None" Margin="0,6,0,20"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource Accent.GradientSoft}" BorderBrush="{StaticResource Accent.Line}" BorderThickness="1">
-                                        <views:LucideIcon Icon="{StaticResource Icon.Gamepad2}" Width="20" Height="20" Foreground="{StaticResource Accent}"/>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{DynamicResource Category.Games}" FontSize="15" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{DynamicResource Settings.GamesHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                    <CheckBox Grid.Column="2" Style="{StaticResource Toggle}" IsChecked="{Binding ShowGames}" IsEnabled="{Binding CanToggleGames}" AutomationProperties.Name="{DynamicResource Settings.ShowGames}"/>
-                                </Grid>
-                                <Border Height="1" Background="{StaticResource Border.Subtle}" Margin="0,18"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource Accent.GradientSoft}" BorderBrush="{StaticResource Accent.Line}" BorderThickness="1">
-                                        <views:LucideIcon Icon="{StaticResource Icon.AppWindow}" Width="20" Height="20" Foreground="{StaticResource Accent}"/>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{DynamicResource Category.Apps}" FontSize="15" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{DynamicResource Settings.AppsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                    <CheckBox Grid.Column="2" Style="{StaticResource Toggle}" IsChecked="{Binding ShowApps}" IsEnabled="{Binding CanToggleApps}" AutomationProperties.Name="{DynamicResource Settings.ShowApps}"/>
-                                </Grid>
-                                <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
-                                    <views:LucideIcon Icon="{StaticResource Icon.Info}" Width="14" Height="14" Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{DynamicResource Settings.AtLeastOne}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Text.Muted}" Margin="8,0,0,0"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource SettingsCard}">
+                            <Border Height="1" Background="{StaticResource Border.Subtle}" Margin="0,16"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="Assets/Launchr.png" Width="60" Height="60" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                <StackPanel Grid.Column="1" Margin="18,2,0,0">
-                                    <TextBlock Text="Launchr" Style="{StaticResource Text.Heading}"/>
-                                    <TextBlock Text="{Binding VersionLabel}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0"/>
-                                    <TextBlock Text="{DynamicResource Settings.DataHint}" Style="{StaticResource Text.Caption}" FontSize="13" TextWrapping="Wrap" TextTrimming="None" Margin="0,16,0,8"/>
-                                    <Border Background="{StaticResource Bg.Base}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1" CornerRadius="8" Padding="12,8" HorizontalAlignment="Left">
-                                        <TextBlock Text="{Binding DataFolder}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{StaticResource Text.Secondary}" TextWrapping="Wrap"/>
-                                    </Border>
-                                    <Button Style="{StaticResource Button.Secondary}" Content="{DynamicResource Settings.OpenFolder}" views:Ui.Icon="{StaticResource Icon.FolderOpen}" HorizontalAlignment="Left" Margin="0,14,0,0"
-                                            Command="{Binding OpenDataFolderCommand}"/>
+                                <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource Category.Apps}" FontSize="14" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{DynamicResource Settings.AppsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0"/>
                                 </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource Toggle}" IsChecked="{Binding ShowApps}" IsEnabled="{Binding CanToggleApps}" AutomationProperties.Name="{DynamicResource Settings.ShowApps}"/>
                             </Grid>
-                        </Border>
-                    </StackPanel>
-
-                    <StackPanel Visibility="{Binding IsSettings, Converter={StaticResource HiddenIf}}">
-
-                    <ItemsControl ItemsSource="{Binding Skeletons}" ItemTemplate="{StaticResource Skeleton}" ItemsPanel="{StaticResource CardsPanel}" Focusable="False" IsHitTestVisible="False"
-                                  Visibility="{Binding IsInitialLoading, Converter={StaticResource VisibleIf}}" AutomationProperties.Name="{DynamicResource A11y.Loading}">
-                        <ItemsControl.Style>
-                            <Style TargetType="ItemsControl">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsInitialLoading}" Value="True">
-                                        <DataTrigger.EnterActions>
-                                            <BeginStoryboard x:Name="Pulse">
-                                                <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.45" Duration="0:0:0.8" AutoReverse="True" RepeatBehavior="Forever"/></Storyboard>
-                                            </BeginStoryboard>
-                                        </DataTrigger.EnterActions>
-                                        <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="Pulse"/></DataTrigger.ExitActions>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ItemsControl.Style>
-                    </ItemsControl>
-
-                    <StackPanel Margin="0,0,0,34" Visibility="{Binding HasFavorites, Converter={StaticResource VisibleIf}}">
-                        <Grid Style="{StaticResource SectionHeader}">
-                            <StackPanel Orientation="Horizontal">
-                                <views:LucideIcon Icon="{StaticResource Icon.Star}" Width="17" Height="17" Foreground="{StaticResource Gold}" VerticalAlignment="Center"/>
-                                <TextBlock Text="{DynamicResource Highlight.Favorites}" Style="{StaticResource Text.Heading}" Margin="10,0,0,0"/>
-                            </StackPanel>
-                            <Button Content="{DynamicResource Action.SeeAll}" HorizontalAlignment="Right" Padding="10,6" Command="{Binding NavigateCommand}" CommandParameter="favorites"/>
-                        </Grid>
-                        <ItemsControl ItemsSource="{Binding Favorites}" ItemTemplate="{StaticResource Card}" ItemsPanel="{StaticResource CardsPanel}" Focusable="False"/>
-                    </StackPanel>
-
-                    <StackPanel Margin="0,0,0,34" Visibility="{Binding HasRecent, Converter={StaticResource VisibleIf}}">
-                        <Grid Style="{StaticResource SectionHeader}">
-                            <StackPanel Orientation="Horizontal">
-                                <views:LucideIcon Icon="{StaticResource Icon.Clock}" Width="17" Height="17" Foreground="{StaticResource Ice}" VerticalAlignment="Center"/>
-                                <TextBlock Text="{DynamicResource Highlight.Recent}" Style="{StaticResource Text.Heading}" Margin="10,0,0,0"/>
-                            </StackPanel>
-                            <Button Content="{DynamicResource Action.SeeAll}" HorizontalAlignment="Right" Padding="10,6" Command="{Binding NavigateCommand}" CommandParameter="recent"/>
-                        </Grid>
-                        <ItemsControl ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource Card}" ItemsPanel="{StaticResource CardsPanel}" Focusable="False"/>
-                    </StackPanel>
-
-                    <Grid Style="{StaticResource SectionHeader}" Visibility="{Binding ShowHighlights, Converter={StaticResource VisibleIf}}">
-                        <StackPanel Orientation="Horizontal">
-                            <views:LucideIcon Icon="{StaticResource Icon.Library}" Width="17" Height="17" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
-                            <TextBlock Text="{DynamicResource Highlight.All}" Style="{StaticResource Text.Heading}" Margin="10,0,0,0"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <Border Padding="40,48" CornerRadius="18" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1"
-                            Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}">
-                        <StackPanel HorizontalAlignment="Center" MaxWidth="460">
-                            <Grid Width="78" Height="78" HorizontalAlignment="Center">
-                                <Ellipse Fill="{StaticResource Accent.GradientSoft}" Stroke="{StaticResource Accent.Line}" StrokeThickness="1"/>
-                                <views:LucideIcon Icon="{Binding EmptyIcon, Converter={StaticResource IconKey}}" Width="30" Height="30" Foreground="{StaticResource Accent}"/>
-                            </Grid>
-                            <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource Text.Heading}" FontSize="21" TextAlignment="Center" TextWrapping="Wrap" Margin="0,20,0,0"/>
-                            <TextBlock Text="{Binding EmptyHint}" Style="{StaticResource Text.Caption}" FontSize="14" LineHeight="21" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="0,8,0,0"/>
-                            <Button Style="{StaticResource Button.Primary}" Content="{Binding EmptyActionLabel}" views:Ui.Icon="{Binding EmptyActionIcon, Converter={StaticResource IconKey}}"
-                                    Command="{Binding EmptyAction}" HorizontalAlignment="Center" Margin="0,24,0,0"
-                                    Visibility="{Binding HasEmptyAction, Converter={StaticResource VisibleIf}}"/>
+                            <TextBlock Text="{DynamicResource Settings.AtLeastOne}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Text.Muted}" TextWrapping="Wrap" TextTrimming="None" Margin="0,18,0,0"/>
                         </StackPanel>
                     </Border>
 
-                    <StackPanel Visibility="{Binding IsFavoritesSplit, Converter={StaticResource VisibleIf}}">
-                        <StackPanel Margin="0,0,0,34" Visibility="{Binding HasFavoriteGames, Converter={StaticResource VisibleIf}}">
-                            <Grid Style="{StaticResource SectionHeader}">
-                                <StackPanel Orientation="Horizontal">
-                                    <views:LucideIcon Icon="{StaticResource Icon.Gamepad2}" Width="18" Height="18" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{DynamicResource Category.Games}" Style="{StaticResource Text.Heading}" Margin="10,0,0,0"/>
-                                    <Border Style="{StaticResource Chip.Soft}" VerticalAlignment="Center" Margin="10,1,0,0">
-                                        <TextBlock Text="{Binding FavoriteGames.Count}" FontSize="12" FontWeight="SemiBold"/>
-                                    </Border>
-                                </StackPanel>
-                            </Grid>
-                            <ItemsControl ItemsSource="{Binding FavoriteGames}" Style="{StaticResource LibraryItems}" AutomationProperties.Name="{DynamicResource Category.Games}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,0,34" Visibility="{Binding HasFavoriteApps, Converter={StaticResource VisibleIf}}">
-                            <Grid Style="{StaticResource SectionHeader}">
-                                <StackPanel Orientation="Horizontal">
-                                    <views:LucideIcon Icon="{StaticResource Icon.AppWindow}" Width="18" Height="18" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{DynamicResource Category.Apps}" Style="{StaticResource Text.Heading}" Margin="10,0,0,0"/>
-                                    <Border Style="{StaticResource Chip.Soft}" VerticalAlignment="Center" Margin="10,1,0,0">
-                                        <TextBlock Text="{Binding FavoriteApps.Count}" FontSize="12" FontWeight="SemiBold"/>
-                                    </Border>
-                                </StackPanel>
-                            </Grid>
-                            <ItemsControl ItemsSource="{Binding FavoriteApps}" Style="{StaticResource LibraryItems}" AutomationProperties.Name="{DynamicResource Category.Apps}"/>
-                        </StackPanel>
-                    </StackPanel>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Image Source="Assets/Launchr.png" Width="44" Height="44" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                                <TextBlock Text="Launchr" Style="{StaticResource Text.Heading}"/>
+                                <TextBlock Text="{Binding VersionLabel, Converter={StaticResource Upper}}" Style="{StaticResource Text.Mono}" Margin="0,4,0,0"/>
+                                <TextBlock Text="{DynamicResource Settings.DataHint}" Style="{StaticResource Text.Caption}" FontSize="13" TextWrapping="Wrap" TextTrimming="None" Margin="0,16,0,8"/>
+                                <Border Background="{StaticResource Bg.Base}" BorderBrush="{StaticResource Border.Strong}" BorderThickness="1" CornerRadius="6" Padding="12,8" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding DataFolder}" FontFamily="{StaticResource Font.Mono}" FontSize="12" Foreground="{StaticResource Text.Secondary}" TextWrapping="Wrap"/>
+                                </Border>
+                                <Button Style="{StaticResource Button.Secondary}" Content="{DynamicResource Settings.OpenFolder}" views:Ui.Icon="{StaticResource Icon.FolderOpen}" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                        Command="{Binding OpenDataFolderCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
 
-                    <ItemsControl ItemsSource="{Binding Visible}" Style="{StaticResource LibraryItems}" AutomationProperties.Name="{DynamicResource A11y.Library}"
-                                  Visibility="{Binding IsFavoritesSplit, Converter={StaticResource HiddenIf}}"/>
+                <StackPanel Visibility="{Binding IsSettings, Converter={StaticResource HiddenIf}}">
+
+                <ItemsControl ItemsSource="{Binding Skeletons}" ItemTemplate="{StaticResource Skeleton}" ItemsPanel="{StaticResource CardsPanel}" Focusable="False" IsHitTestVisible="False"
+                              Visibility="{Binding IsInitialLoading, Converter={StaticResource VisibleIf}}" AutomationProperties.Name="{DynamicResource A11y.Loading}">
+                    <ItemsControl.Style>
+                        <Style TargetType="ItemsControl">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsInitialLoading}" Value="True">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard x:Name="Pulse">
+                                            <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.45" Duration="0:0:0.8" AutoReverse="True" RepeatBehavior="Forever"/></Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="Pulse"/></DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ItemsControl.Style>
+                </ItemsControl>
+
+                <StackPanel Margin="0,0,0,34" Visibility="{Binding HasFavorites, Converter={StaticResource VisibleIf}}">
+                    <Grid Style="{StaticResource SectionHeader}">
+                        <TextBlock Style="{StaticResource SectionLabel}" Tag="{DynamicResource Highlight.Favorites}"/>
+                        <Button Content="{DynamicResource Action.SeeAll}" HorizontalAlignment="Right" Padding="10,5" FontSize="12" Command="{Binding NavigateCommand}" CommandParameter="favorites"/>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Favorites}" ItemTemplate="{StaticResource Card}" ItemsPanel="{StaticResource CardsPanel}" Focusable="False"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,34" Visibility="{Binding HasRecent, Converter={StaticResource VisibleIf}}">
+                    <Grid Style="{StaticResource SectionHeader}">
+                        <TextBlock Style="{StaticResource SectionLabel}" Tag="{DynamicResource Highlight.Recent}"/>
+                        <Button Content="{DynamicResource Action.SeeAll}" HorizontalAlignment="Right" Padding="10,5" FontSize="12" Command="{Binding NavigateCommand}" CommandParameter="recent"/>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource Card}" ItemsPanel="{StaticResource CardsPanel}" Focusable="False"/>
+                </StackPanel>
+
+                <Grid Style="{StaticResource SectionHeader}" Visibility="{Binding ShowHighlights, Converter={StaticResource VisibleIf}}">
+                    <TextBlock Style="{StaticResource SectionLabel}" Tag="{DynamicResource Highlight.All}"/>
+                </Grid>
+
+                <Border Padding="40,44" CornerRadius="10" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1"
+                        Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}">
+                    <StackPanel HorizontalAlignment="Center" MaxWidth="460">
+                        <views:LucideIcon Icon="{Binding EmptyIcon, Converter={StaticResource IconKey}}" Width="28" Height="28" Foreground="{StaticResource Text.Muted}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource Text.Heading}" FontSize="18" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,0"/>
+                        <TextBlock Text="{Binding EmptyHint}" Style="{StaticResource Text.Caption}" FontSize="13" LineHeight="20" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="0,8,0,0"/>
+                        <Button Style="{StaticResource Button.Primary}" Content="{Binding EmptyActionLabel}" views:Ui.Icon="{Binding EmptyActionIcon, Converter={StaticResource IconKey}}"
+                                Command="{Binding EmptyAction}" HorizontalAlignment="Center" Margin="0,22,0,0"
+                                Visibility="{Binding HasEmptyAction, Converter={StaticResource VisibleIf}}"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Visibility="{Binding IsFavoritesSplit, Converter={StaticResource VisibleIf}}">
+                    <StackPanel Margin="0,0,0,34" Visibility="{Binding HasFavoriteGames, Converter={StaticResource VisibleIf}}">
+                        <Grid Style="{StaticResource SectionHeader}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource SectionLabel}" Tag="{DynamicResource Category.Games}"/>
+                                <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding FavoriteGames.Count}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding FavoriteGames}" Style="{StaticResource LibraryItems}" AutomationProperties.Name="{DynamicResource Category.Games}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,34" Visibility="{Binding HasFavoriteApps, Converter={StaticResource VisibleIf}}">
+                        <Grid Style="{StaticResource SectionHeader}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource SectionLabel}" Tag="{DynamicResource Category.Apps}"/>
+                                <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding FavoriteApps.Count}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding FavoriteApps}" Style="{StaticResource LibraryItems}" AutomationProperties.Name="{DynamicResource Category.Apps}"/>
                     </StackPanel>
                 </StackPanel>
-            </ScrollViewer>
 
-            <Border Grid.Row="4" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Padding="0,10,0,12">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal">
-                        <views:LucideIcon Width="14" Height="14" Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center">
-                            <views:LucideIcon.Style>
-                                <Style TargetType="views:LucideIcon" BasedOn="{StaticResource {x:Type views:LucideIcon}}">
-                                    <Setter Property="Icon" Value="{StaticResource Icon.Info}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
-                                            <Setter Property="Icon" Value="{StaticResource Icon.LoaderCircle}"/>
-                                            <Setter Property="Spin" Value="True"/>
-                                            <Setter Property="Foreground" Value="{StaticResource Ice}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </views:LucideIcon.Style>
-                        </views:LucideIcon>
-                        <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Caption}" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
-                    </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{DynamicResource Shortcuts.Hint}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"
-                               Visibility="{Binding IsCompact, Converter={StaticResource HiddenIf}}"/>
-                    <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" ItemsSource="{Binding SourceStatuses}" Focusable="False"
-                                  AutomationProperties.Name="{DynamicResource A11y.Sources}" Visibility="{Binding HasSourceStatuses, Converter={StaticResource VisibleIf}}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Horizontal"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource Chip.Soft}" Margin="0,0,8,4" Padding="9,2,3,2" ToolTip="{Binding Tooltip}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Ellipse Width="7" Height="7" VerticalAlignment="Center">
-                                            <Ellipse.Style>
-                                                <Style TargetType="Ellipse">
-                                                    <Setter Property="Fill" Value="{StaticResource Accent}"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsMissing}" Value="True">
-                                                            <Setter Property="Fill" Value="{StaticResource Text.Muted}"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding IsError}" Value="True">
-                                                            <Setter Property="Fill" Value="{StaticResource Danger}"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Ellipse.Style>
-                                        </Ellipse>
-                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Caption}" Margin="7,0,0,0" VerticalAlignment="Center"/>
-                                        <Button Style="{StaticResource Button.Icon}" Width="24" Height="24" Margin="4,0,0,0" views:Ui.Icon="{StaticResource Icon.RefreshCw}" views:Ui.IconSize="12"
-                                                Command="{Binding DataContext.RefreshSourceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Source}"
-                                                ToolTip="{DynamicResource Action.RefreshSource}" AutomationProperties.Name="{Binding RefreshLabel}"/>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Grid>
-            </Border>
-        </Grid>
+                <ItemsControl ItemsSource="{Binding Visible}" Style="{StaticResource LibraryItems}" AutomationProperties.Name="{DynamicResource A11y.Library}"
+                              Visibility="{Binding IsFavoritesSplit, Converter={StaticResource HiddenIf}}"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Pied : état des sources (mono atténué) et dernier statut -->
+        <Border Grid.Row="5" Margin="28,0" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Padding="0,7,0,9">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ItemsControl ItemsSource="{Binding SourceStatuses}" Focusable="False" VerticalAlignment="Center"
+                              AutomationProperties.Name="{DynamicResource A11y.Sources}" Visibility="{Binding HasSourceStatuses, Converter={StaticResource VisibleIf}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,12,0" ToolTip="{Binding Tooltip}" Background="Transparent">
+                                <TextBlock x:Name="Label" Text="{Binding Label}" Style="{StaticResource Text.Mono}" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource Button.Icon}" Width="28" Height="28" Margin="2,0,0,0" views:Ui.Icon="{StaticResource Icon.RefreshCw}" views:Ui.IconSize="11" views:Ui.CornerRadius="6"
+                                        Command="{Binding DataContext.RefreshSourceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Source}"
+                                        ToolTip="{DynamicResource Action.RefreshSource}" AutomationProperties.Name="{Binding RefreshLabel}"/>
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                    <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Danger}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0" MinHeight="28">
+                    <views:LucideIcon Width="13" Height="13" Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center" Visibility="{Binding IsBusy, Converter={StaticResource VisibleIf}}"
+                                      Icon="{StaticResource Icon.LoaderCircle}" Spin="True" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

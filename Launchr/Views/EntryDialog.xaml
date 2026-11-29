@@ -4,9 +4,9 @@
         xmlns:views="clr-namespace:Launchr.Views"
         Title="{DynamicResource Add.Both}" Icon="/Assets/Launchr.png"
         Width="560" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner" Background="{StaticResource Bg.Sidebar}"
+        WindowStartupLocation="CenterOwner"
         Style="{StaticResource Window.Launchr}">
-    <Grid Margin="30,26,30,26">
+    <Grid Margin="28,24,28,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -18,22 +18,20 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Grid Margin="0,0,0,26">
+        <Grid Margin="0,0,0,24">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Border Width="48" Height="48" CornerRadius="14" Background="{StaticResource Accent.GradientSoft}" BorderBrush="{StaticResource Accent.Line}" BorderThickness="1">
-                <views:LucideIcon x:Name="HeadingIcon" Icon="{StaticResource Icon.Plus}" Width="22" Height="22" Foreground="{StaticResource Accent}"/>
-            </Border>
-            <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                <TextBlock x:Name="Heading" Text="{DynamicResource Add.Both}" Style="{StaticResource Text.Heading}" FontSize="20" TextWrapping="Wrap"/>
+            <views:LucideIcon x:Name="HeadingIcon" Icon="{StaticResource Icon.Plus}" Width="20" Height="20" Foreground="{StaticResource Text.Secondary}" VerticalAlignment="Top" Margin="0,4,0,0"/>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="Heading" Text="{DynamicResource Add.Both}" Style="{StaticResource Text.Heading}" FontSize="19" TextWrapping="Wrap"/>
                 <TextBlock x:Name="SubHeading" Text="{DynamicResource Dialog.Subtitle}" Style="{StaticResource Text.Caption}" FontSize="13" TextWrapping="Wrap" TextTrimming="None" Margin="0,3,0,0"/>
             </StackPanel>
         </Grid>
 
         <StackPanel Grid.Row="1" Margin="0,0,0,18">
-            <TextBlock Text="{DynamicResource Dialog.Target}" Style="{StaticResource Text.Label}"/>
+            <TextBlock Tag="{DynamicResource Dialog.Target}" Style="{StaticResource Text.Label}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -46,15 +44,15 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2" Margin="0,0,0,18">
-            <TextBlock Text="{DynamicResource Dialog.Name}" Style="{StaticResource Text.Label}"/>
+            <TextBlock Tag="{DynamicResource Dialog.Name}" Style="{StaticResource Text.Label}"/>
             <TextBox x:Name="NameBox" MaxLength="120" AutomationProperties.Name="{DynamicResource Dialog.Name}" TextChanged="NameBox_TextChanged"/>
         </StackPanel>
 
         <StackPanel x:Name="LaunchOptions" Grid.Row="3" Margin="0,0,0,18" Visibility="Collapsed">
-            <TextBlock Text="{DynamicResource Dialog.Arguments}" Style="{StaticResource Text.Label}"/>
+            <TextBlock Tag="{DynamicResource Dialog.Arguments}" Style="{StaticResource Text.Label}"/>
             <TextBox x:Name="ArgumentsBox" MaxLength="2000" AutomationProperties.Name="{DynamicResource Dialog.Arguments}" TextChanged="NameBox_TextChanged"/>
             <TextBlock Text="{DynamicResource Dialog.ArgumentsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,7,0,14" Foreground="{StaticResource Text.Muted}"/>
-            <TextBlock Text="{DynamicResource Dialog.WorkingDirectory}" Style="{StaticResource Text.Label}"/>
+            <TextBlock Tag="{DynamicResource Dialog.WorkingDirectory}" Style="{StaticResource Text.Label}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -68,16 +66,16 @@
             <TextBlock Text="{DynamicResource Dialog.WorkingDirectoryHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,7,0,0" Foreground="{StaticResource Text.Muted}"/>
         </StackPanel>
         <StackPanel Grid.Row="4" Margin="0,0,0,18">
-            <TextBlock Text="{DynamicResource Dialog.Cover}" Style="{StaticResource Text.Label}"/>
+            <TextBlock Tag="{DynamicResource Dialog.Cover}" Style="{StaticResource Text.Label}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="72" Height="96" CornerRadius="10" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border.Strong}" BorderThickness="1">
+                <Border Width="64" Height="96" CornerRadius="6" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border.Strong}" BorderThickness="1">
                     <Grid>
                         <views:LucideIcon x:Name="PreviewPlaceholder" Icon="{StaticResource Icon.Image}" Width="22" Height="22" Foreground="{StaticResource Text.Muted}"/>
-                        <Border x:Name="Preview" CornerRadius="9"/>
+                        <Border x:Name="Preview" CornerRadius="5"/>
                     </Grid>
                 </Border>
                 <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
@@ -92,7 +90,7 @@
         </StackPanel>
 
         <StackPanel Grid.Row="5" Margin="0,0,0,8">
-            <TextBlock Text="{DynamicResource Dialog.Category}" Style="{StaticResource Text.Label}"/>
+            <TextBlock Tag="{DynamicResource Dialog.Category}" Style="{StaticResource Text.Label}"/>
             <Border Style="{StaticResource Segmented}" HorizontalAlignment="Left">
                 <StackPanel Orientation="Horizontal">
                     <RadioButton x:Name="GameKind" Style="{StaticResource Segment}" GroupName="Kind" Content="{DynamicResource Kind.Game}" views:Ui.Icon="{StaticResource Icon.Gamepad2}" Padding="14,8" IsChecked="True"/>
@@ -101,10 +99,10 @@
             </Border>
         </StackPanel>
 
-        <Border x:Name="ErrorBanner" Grid.Row="6" Margin="0,12,0,0" Padding="14,11" CornerRadius="12" Background="{StaticResource Danger.Soft}" BorderBrush="{StaticResource Danger.Line}" BorderThickness="1" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive">
+        <Border x:Name="ErrorBanner" Grid.Row="6" Margin="0,12,0,0" Padding="14,11" CornerRadius="8" Background="{StaticResource Surface}" BorderBrush="{StaticResource Danger.Line}" BorderThickness="1" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive">
             <StackPanel Orientation="Horizontal">
                 <views:LucideIcon Icon="{StaticResource Icon.CircleAlert}" Width="17" Height="17" Foreground="{StaticResource Danger}" VerticalAlignment="Top"/>
-                <TextBlock x:Name="ErrorText" Margin="10,0,0,0" FontSize="13" TextWrapping="Wrap" MaxWidth="430"/>
+                <TextBlock x:Name="ErrorText" Margin="10,0,0,0" FontSize="13" Foreground="{StaticResource Danger}" TextWrapping="Wrap" MaxWidth="430"/>
             </StackPanel>
         </Border>
 

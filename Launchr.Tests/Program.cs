@@ -67,6 +67,16 @@ try
     one.LastLaunched = DateTime.Today;
     Check(LibraryQuery.Filter([one, distinct], "a", null, Sections.Favorites, false).SequenceEqual([one]), "recherche et favoris");
     Check(LibraryQuery.Filter([one, distinct], "", null, Sections.Recent, true).SequenceEqual([one]), "récents");
+    var steamGame = new LibraryEntry { Name = "Jeu", Source = "Steam", Kind = "Jeu", IsFavorite = true };
+    var steamOther = new LibraryEntry { Name = "Autre jeu", Source = "Steam", Kind = "Jeu" };
+    var windowsApp = new LibraryEntry { Name = "Outil", Source = "Windows", Kind = "Application", IsFavorite = true };
+    LibraryEntry[] searchable = [steamGame, steamOther, windowsApp];
+    Check(LibraryQuery.SearchNoun(Sections.Games, true, true) == "Game" && LibraryQuery.SearchNoun(Sections.Apps, true, true) == "App"
+        && LibraryQuery.SearchNoun(Sections.Favorites, true, true) == "Both" && LibraryQuery.SearchNoun(Sections.All, false, true) == "App"
+        && LibraryQuery.SearchNoun(Sections.Recent, true, false) == "Game"
+        && LibraryQuery.Searchable(searchable, null, Sections.All) == 3 && LibraryQuery.Searchable(searchable, null, Sections.Games) == 2
+        && LibraryQuery.Searchable(searchable, null, Sections.Favorites) == 2 && LibraryQuery.Searchable(searchable, "Steam", Sections.Favorites) == 1
+        && LibraryQuery.Searchable(searchable, "Windows", Sections.Games) == 0, "SearchPlaceholderMatchesTabAndSource");
     var store = new LibraryStore(Path.Combine(root, "profile"));
     store.Save(new LibraryData { Manual = [one], View = "Liste", Preferences = new Dictionary<string, EntryPreferences> { ["manual:1"] = new() { IsFavorite = true, CustomName = "Nom personnalisé", LastLaunched = DateTime.Today } } });
     var restored = store.Load();

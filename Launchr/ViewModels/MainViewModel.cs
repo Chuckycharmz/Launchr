@@ -32,6 +32,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool isGrid = true;
     private bool isCompact;
     private int searchVersion;
+    private int searchableCount;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<LibraryEntry?>? EditRequested;
@@ -59,7 +60,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool CanToggleApps => data.ShowGames;
     public string AddLabel => Loc.Get(ByCategory("Add.Game", "Add.App", "Add.Both"));
     public string AddTooltip => AddLabel + " (Ctrl+N)";
-    public string SearchPlaceholder => Loc.Get(ByCategory("Search.Game", "Search.App", "Search.Both"));
+    public string SearchPlaceholder => SearchPlaceholderFor("Search." + LibraryQuery.SearchNoun(Section, data.ShowGames, data.ShowApps), searchableCount);
     public string DataFolder => store.DirectoryPath;
     public string VersionLabel => Loc.Format("Settings.Version", Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "1.0.0");
     public string Section { get => current.Id; set => Navigate(value); }
@@ -297,6 +298,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Status = hidden is null ? Loc.Get("Status.CategoryShown") : Loc.Format("Status.CategoryHidden", hidden);
     }
 
+    // « Rechercher parmi N jeux… » dès qu'il y a de quoi compter dans la vue courante ; sinon le libellé sans nombre.
+    private static string SearchPlaceholderFor(string key, int count) => count > 1 ? Loc.Format(key + "Count", count) : Loc.Get(key);
+
     private string ByCategory(string games, string apps, string both) => (data.ShowGames, data.ShowApps) switch { (true, false) => games, (false, true) => apps, _ => both };
 
     private void Localize()
@@ -435,6 +439,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var enabled = Enabled.ToList();
         Replace(Visible, LibraryQuery.Filter(enabled, Search, source, Section, sort == SortOptions[1]));
+        searchableCount = LibraryQuery.Searchable(enabled, source, Section);
         var favoritesPage = Section == Sections.Favorites;
         Replace(FavoriteGames, favoritesPage ? Visible.Where(e => e.IsGame) : []);
         Replace(FavoriteApps, favoritesPage ? Visible.Where(e => !e.IsGame) : []);
@@ -446,7 +451,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         LibrarySections[1].Count = enabled.Count(e => e.IsGame);
         LibrarySections[2].Count = enabled.Count(e => !e.IsGame);
         UpdateEmptyState(enabled.Count);
-        foreach (var property in new[] { nameof(ShowHighlights), nameof(HasFavorites), nameof(HasRecent), nameof(IsFavoritesSplit), nameof(HasFavoriteGames), nameof(HasFavoriteApps), nameof(IsEmpty), nameof(CountLabel), nameof(IsInitialLoading) }) Changed(property);
+        foreach (var property in new[] { nameof(ShowHighlights), nameof(HasFavorites), nameof(HasRecent), nameof(IsFavoritesSplit), nameof(HasFavoriteGames), nameof(HasFavoriteApps), nameof(IsEmpty), nameof(CountLabel), nameof(IsInitialLoading), nameof(SearchPlaceholder) }) Changed(property);
     }
 
     private void UpdateEmptyState(int available)
